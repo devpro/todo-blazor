@@ -5,9 +5,9 @@ runner:
   images:
     # The browser tests need the system libraries Chromium loads, which only this image carries.
     "code-quality*": ghcr.io/devpro/ubuntu-dotnet-playwright:latest
-    "git-check*": ghcr.io/devpro/debian-node:latest
-    "markup-lint*": ghcr.io/devpro/debian-node:latest
-    "image-scan*": ghcr.io/devpro/debian-node:latest
+    "git-check*": ghcr.io/devpro/ubuntu-node:latest
+    "markup-lint*": ghcr.io/devpro/ubuntu-node:latest
+    "image-scan*": ghcr.io/devpro/ubuntu-node:latest
   # The scan job builds an image and scans it through the host Docker daemon.
   docker: ["image-scan*"]
   # The analysis runs against the SonarQube IstarCI starts on this machine, with a token made there.
