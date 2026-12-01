@@ -27,21 +27,21 @@ concurrency:
 jobs:
   markup-lint:
     name: Markup
-    uses: devpro/github-workflow-parts/.github/workflows/reusable-markup-lint.yml@398cf79719f90e41e3407bc9f060e297629d800d
+    uses: devpro/github-workflow-parts/.github/workflows/reusable-markup-lint.yml@3383097f9def1240f0da277934cd3b8af5e88a9b
 
   git-check:
     name: Git
-    uses: devpro/github-workflow-parts/.github/workflows/reusable-git-check.yml@398cf79719f90e41e3407bc9f060e297629d800d
+    uses: devpro/github-workflow-parts/.github/workflows/reusable-git-check.yml@3383097f9def1240f0da277934cd3b8af5e88a9b
     with:
       paths: 'src test Directory.Build.props Directory.Packages.props *.slnx global.json'
       version-file: Directory.Build.props
-      workflow-parts-version: 398cf79719f90e41e3407bc9f060e297629d800d
+      workflow-parts-version: 3383097f9def1240f0da277934cd3b8af5e88a9b
 
   code-quality:
     name: Code
     needs: git-check
     if: needs.git-check.outputs.changed == 'true' || (github.event_name == 'workflow_dispatch' && inputs.run-code-quality)
-    uses: devpro/github-workflow-parts/.github/workflows/reusable-dotnet-quality.yml@398cf79719f90e41e3407bc9f060e297629d800d
+    uses: devpro/github-workflow-parts/.github/workflows/reusable-dotnet-quality.yml@3383097f9def1240f0da277934cd3b8af5e88a9b
     with:
       custom-commands: |
         echo "Install Playwright browser (chromium)"
@@ -57,7 +57,7 @@ jobs:
       sonar-organization: ${{ vars.SONAR_ORG }}
       sonar-project-key: ${{ vars.SONAR_PROJECT_KEY }}
       sonar-project-name: Todo Blazor
-      workflow-parts-version: 398cf79719f90e41e3407bc9f060e297629d800d
+      workflow-parts-version: 3383097f9def1240f0da277934cd3b8af5e88a9b
     secrets:
       fossa-api-key: ${{ secrets.FOSSA_API_KEY }}
       sonar-token: ${{ secrets.SONAR_TOKEN }}
@@ -69,10 +69,10 @@ jobs:
     name: Image
     needs: git-check
     if: needs.git-check.outputs.changed == 'true' || (github.event_name == 'workflow_dispatch' && inputs.run-image-scan)
-    uses: devpro/github-workflow-parts/.github/workflows/reusable-container-scan.yml@398cf79719f90e41e3407bc9f060e297629d800d
+    uses: devpro/github-workflow-parts/.github/workflows/reusable-container-scan.yml@3383097f9def1240f0da277934cd3b8af5e88a9b
     with:
       image-definition: "src/BlazorApp/Dockerfile"
       image-name: ${{ vars.CONTAINER_IMAGE_NAME }}
       image-path: ${{ vars.CONTAINER_REGISTRY_PATH }}
       image-tag: "${{ needs.git-check.outputs.version-major-minor }}.${{ github.run_id }}"
-      workflow-parts-version: 398cf79719f90e41e3407bc9f060e297629d800d
+      workflow-parts-version: 3383097f9def1240f0da277934cd3b8af5e88a9b
