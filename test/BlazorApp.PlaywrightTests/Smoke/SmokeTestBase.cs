@@ -1,10 +1,10 @@
 using System;
 using System.Threading.Tasks;
 using Bogus;
+using Devpro.TodoList.BlazorApp.PlaywrightTests.Hosting;
 using Devpro.TodoList.BlazorApp.PlaywrightTests.Pages;
 using Microsoft.Playwright;
 using Microsoft.Playwright.Xunit.v3;
-using Withywoods.AspNetCore.Mvc.Testing;
 using Xunit;
 
 namespace Devpro.TodoList.BlazorApp.PlaywrightTests.Smoke;

@@ -1,6 +1,6 @@
 using System.Threading.Tasks;
 using Devpro.TodoList.BlazorApp.PlaywrightTests.Aspects;
-using Withywoods.AspNetCore.Mvc.Testing;
+using Devpro.TodoList.BlazorApp.PlaywrightTests.Hosting;
 using Xunit;
 
 namespace Devpro.TodoList.BlazorApp.PlaywrightTests.Smoke;
