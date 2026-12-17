@@ -1,3 +1,4 @@
+@using Devpro.TodoList.BlazorApp.Identity
 @implements IDisposable
 
 @inject NavigationManager NavigationManager
@@ -23,6 +24,9 @@
                             </div>
                         </div>
                         <NavLink class="account-item" href="Account/Manage" data-testid="user-profile-link">Profile</NavLink>
+                        <AuthorizeView Policy="@AdminPolicy.Name" Context="adminContext">
+                            <NavLink class="account-item" href="admin" data-testid="admin-link">Administration</NavLink>
+                        </AuthorizeView>
                         <form action="Account/Logout" method="post">
                             <AntiforgeryToken />
                             <input type="hidden" name="ReturnUrl" value="@currentUrl" />
@@ -33,7 +37,6 @@
             </Authorized>
             <NotAuthorized>
                 <NavLink class="top-link" href="Account/Login">Log in</NavLink>
-                <NavLink class="top-link" href="Account/Register">Register</NavLink>
             </NotAuthorized>
         </AuthorizeView>
     </nav>

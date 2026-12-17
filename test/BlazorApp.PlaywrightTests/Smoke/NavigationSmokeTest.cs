@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using Devpro.TodoList.BlazorApp.PlaywrightTests.Aspects;
 using Devpro.TodoList.BlazorApp.PlaywrightTests.Hosting;
+using Devpro.TodoList.BlazorApp.PlaywrightTests.Pages;
 using Microsoft.Playwright;
 using Xunit;
 
@@ -31,7 +32,8 @@ public class NavigationSmokeTest(KestrelWebAppFactory<Program> factory)
 
         var loginPage = await OpenAppAsync();
         await loginPage.VerifyTopBarFitsAsync();
-        var registerPage = await loginPage.OpenRegisterAsync();
+        var registerPage = new RegisterPage(Page);
+        await registerPage.NavigateToAsync(ServerAddress, invite: null);
         await registerPage.VerifyTopBarFitsAsync();
     }
 

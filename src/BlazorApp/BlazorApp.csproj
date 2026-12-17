@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Devpro.TodoList.BlazorApp.UnitTests" />
+    <InternalsVisibleTo Include="Devpro.TodoList.BlazorApp.IntegrationTests" />
   </ItemGroup>
 
 </Project>

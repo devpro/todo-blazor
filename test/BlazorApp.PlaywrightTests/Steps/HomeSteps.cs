@@ -25,13 +25,6 @@ public partial class HomeSteps(ScenarioContext scenarioContext)
         await loginPage.VerifyPageHeaderAsync(expectedTitle);
     }
 
-    [Given("I am a new user")]
-    public async Task GivenAmNewUser()
-    {
-        await GivenNavigateToHomePage();
-        await WhenOpenRegisterPage();
-    }
-
     [When("I open the login page")]
     public async Task WhenOpenLogin()
     {
@@ -39,15 +32,6 @@ public partial class HomeSteps(ScenarioContext scenarioContext)
         var loginPage = await currentPage.OpenLoginAsync();
         await loginPage.VerifyPageHeaderAsync("Log in");
         SetCurrentPage(loginPage);
-    }
-
-    [When("I open the register page")]
-    public async Task WhenOpenRegisterPage()
-    {
-        var currentPage = GetCurrentPage<PageBase>();
-        var registerPage = await currentPage.OpenRegisterAsync();
-        await registerPage.VerifyPageHeaderAsync("Register");
-        SetCurrentPage(registerPage);
     }
 
     [When("I open the todo page")]

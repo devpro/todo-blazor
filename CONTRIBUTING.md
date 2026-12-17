@@ -224,6 +224,20 @@ docker run --rm -v "$(pwd)":/data cytopia/yamllint .
 
 ## Operations
 
+### Administrators
+
+Registration needs an invitation link, and only an administrator creates one, on the **Administration** page of the account menu.
+The same page creates the password reset links, because the application sends no email.
+
+The administrator emails are a setting, for example `Admin__Emails__0=admin@example.com`.
+An administrator email registers only with an invitation made for it, so the operator creates the first one:
+
+```bash
+scripts/create_invitation.sh admin@example.com "<connection-string>" todolist
+```
+
+The script prints the path of the link, to open on the address of the application.
+
 ### MongoDB indexes
 
 The application creates no index.

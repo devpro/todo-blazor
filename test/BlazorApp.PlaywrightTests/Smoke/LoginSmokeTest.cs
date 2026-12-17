@@ -32,21 +32,14 @@ public class LoginSmokeTest(KestrelWebAppFactory<Program> factory)
     {
         var userInfo = new { Email = _faker.Internet.Email(), Password = _faker.Internet.Password(8) + "aA9!" };
 
-        var loginPage = await OpenAppAsync();
+        var todoPage = await RegisterLoginUserAsync(userInfo.Email, userInfo.Password);
+        var loginPage = await todoPage.ClickLogoutAsync();
 
-        var registerPage = await loginPage.OpenRegisterAsync();
-        await registerPage.VerifyPageHeaderAsync("Register");
-        await registerPage.EnterCredentialsAsync(userInfo.Email, userInfo.Password, userInfo.Password);
-        var registerConfirmPage = await registerPage.SubmitAndVerifySuccessAsync();
-        await registerConfirmPage.VerifyPageHeaderAsync("Register confirmation");
-        await registerConfirmPage.ClickConfirmationLinkAsync();
-
-        loginPage = await registerConfirmPage.OpenLoginAsync();
         await loginPage.EnterCredentialsAsync(userInfo.Email, userInfo.Password);
-        var todoPage = await loginPage.SubmitAndVerifySuccessAsync();
+        todoPage = await loginPage.SubmitAndVerifySuccessAsync();
         await todoPage.VerifyPageHeaderAsync("My tasks");
 
-        await todoPage.ClickLogoutAsync();
+        await DeleteUserAsync(todoPage, userInfo.Password);
     }
 
     [Fact]

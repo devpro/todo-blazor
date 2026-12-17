@@ -50,6 +50,7 @@ public class PlaywrightHooks
         scenarioContext[ScenarioContextKeys.Page] = page;
         scenarioContext[ScenarioContextKeys.Context] = context;
         scenarioContext[ScenarioContextKeys.BlazorServerAddress] = s_appFixture!.ServerAddress;
+        scenarioContext[ScenarioContextKeys.AppFactory] = s_appFixture.Factory;
     }
 
     [AfterScenario]

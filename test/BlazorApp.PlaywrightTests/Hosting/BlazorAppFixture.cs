@@ -5,7 +5,7 @@ namespace Devpro.TodoList.BlazorApp.PlaywrightTests.Hosting;
 
 public class BlazorAppFixture : IAsyncDisposable
 {
-    private KestrelWebAppFactory<Program> Factory { get; }
+    public KestrelWebAppFactory<Program> Factory { get; }
 
     public string ServerAddress => Factory.ServerAddress;
 

@@ -31,6 +31,8 @@ public abstract class SmokeTestBase(KestrelWebAppFactory<Program> factory)
         });
     }
 
+    protected KestrelWebAppFactory<Program> Factory => factory;
+
     protected string ServerAddress => factory.ServerAddress;
 
     /// <summary>
@@ -43,21 +45,17 @@ public abstract class SmokeTestBase(KestrelWebAppFactory<Program> factory)
         return loginPage;
     }
 
-    protected async Task<LoginPage> RegisterUserAsync(string username, string password)
+    /// <summary>
+    /// Registers through an invitation link, which signs the new user in.
+    /// An administrator email gets an invitation made for it, as the application asks.
+    /// </summary>
+    protected async Task<TodoPage> RegisterLoginUserAsync(string username, string password, IPage? page = null)
     {
-        var loginPage = await OpenAppAsync();
-        var registerPage = await loginPage.OpenRegisterAsync();
+        var invite = await factory.CreateInvitationAsync(username == factory.AdminEmail ? username : null);
+        var registerPage = new RegisterPage(page ?? Page);
+        await registerPage.NavigateToAsync(ServerAddress, invite);
         await registerPage.EnterCredentialsAsync(username, password, password);
-        var registerConfirmPage = await registerPage.SubmitAndVerifySuccessAsync();
-        await registerConfirmPage.ClickConfirmationLinkAsync();
-        return await registerConfirmPage.OpenLoginAsync();
-    }
-
-    protected async Task<TodoPage> RegisterLoginUserAsync(string username, string password)
-    {
-        var loginPage = await RegisterUserAsync(username, password);
-        await loginPage.EnterCredentialsAsync(username, password);
-        return await loginPage.SubmitAndVerifySuccessAsync();
+        return await registerPage.SubmitAndVerifySuccessAsync();
     }
 
     protected static async Task<LoginPage> DeleteUserAsync(PageBase page, string password)

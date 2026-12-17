@@ -26,6 +26,7 @@ public class FaultyDatabaseWebAppFactory : KestrelWebAppFactory<Program>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        base.ConfigureWebHost(builder);
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton(_faultSwitch);

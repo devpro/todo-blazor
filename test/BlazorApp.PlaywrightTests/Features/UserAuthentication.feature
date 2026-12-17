@@ -7,13 +7,16 @@ Feature: User authentication
     And I enter invalid credentials
     Then I see login error "Error: Invalid login attempt."
 
-  Scenario: Registration, login, logout
-    Given I navigate to the home page
-    When I open the register page
+  Scenario: Registration with an invitation, logout, login
+    Given I have an invitation link
+    When I open the invitation link
     And I register with valid credentials
-    Then I see register confirmation page
-    When I click the confirmation link
-    And I login with the registered credentials
-    Then I am on the todo page after successful login
+    Then I am on the todo page
     When I click logout
     Then I am back on the login page
+    When I login with the registered credentials
+    Then I am on the todo page after successful login
+
+  Scenario: Registration without an invitation
+    When I open the register page without an invitation
+    Then I see that registration needs an invitation

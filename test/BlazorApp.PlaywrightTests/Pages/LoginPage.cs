@@ -19,10 +19,6 @@ public class LoginPage(IPage page) : PageBase(page)
 
     private ILocator ErrorMessage => Page.Locator(".alert-danger");
 
-    private ILocator ResendEmailConfirmationLink => Page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Resend email confirmation" });
-
-    private ILocator ForgotPasswordLink => Page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Forgot your password?" });
-
     // actions
 
     public async Task NavigateToAsync(string address)
@@ -51,21 +47,5 @@ public class LoginPage(IPage page) : PageBase(page)
         var todoPage = new TodoPage(Page);
         await todoPage.WaitForReadyAsync();
         return todoPage;
-    }
-
-    public async Task<ResendEmailConfirmationPage> OpenResendEmailConfirmationPage()
-    {
-        await ResendEmailConfirmationLink.ClickAsync();
-        var resendEmailConfirmationPage = new ResendEmailConfirmationPage(Page);
-        await resendEmailConfirmationPage.WaitForReadyAsync();
-        return resendEmailConfirmationPage;
-    }
-
-    public async Task<ForgotPasswordPage> OpenForgotPasswordPage()
-    {
-        await ForgotPasswordLink.ClickAsync();
-        var forgotPasswordPage = new ForgotPasswordPage(Page);
-        await forgotPasswordPage.WaitForReadyAsync();
-        return forgotPasswordPage;
     }
 }

@@ -3,7 +3,6 @@ Feature: Todo Management
 Background:
   Given I am a new user
   And I register with valid credentials
-  And I am logged in
 
 Scenario: Todo creation
   When I open the todo page

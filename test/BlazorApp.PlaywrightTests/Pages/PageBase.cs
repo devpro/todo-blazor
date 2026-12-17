@@ -24,9 +24,9 @@ public abstract class PageBase(IPage page)
 
     private ILocator LoginLink => Page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Log in", Exact = true });
 
-    private ILocator RegisterLink => Page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Register", Exact = true });
-
     private ILocator UserProfileLink => Page.GetByTestId("user-profile-link");
+
+    private ILocator AdminLink => Page.GetByTestId("admin-link");
 
     private ILocator LogoutLink => Page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Log out" });
 
@@ -52,7 +52,6 @@ public abstract class PageBase(IPage page)
     {
         await Assertions.Expect(HomeLink).ToBeInViewportAsync(new LocatorAssertionsToBeInViewportOptions { Ratio = 1 });
         await Assertions.Expect(LoginLink).ToBeInViewportAsync(new LocatorAssertionsToBeInViewportOptions { Ratio = 1 });
-        await Assertions.Expect(RegisterLink).ToBeInViewportAsync(new LocatorAssertionsToBeInViewportOptions { Ratio = 1 });
     }
 
     public async Task VerifyThemeAsync(string theme)
@@ -94,14 +93,6 @@ public abstract class PageBase(IPage page)
         return loginPage;
     }
 
-    public async Task<RegisterPage> OpenRegisterAsync()
-    {
-        await RegisterLink.ClickAsync();
-        var registerPage = new RegisterPage(Page);
-        await registerPage.WaitForReadyAsync();
-        return registerPage;
-    }
-
     public async Task<UserProfilePage> OpenUserProfileAsync()
     {
         await AccountMenu.ClickAsync();
@@ -109,6 +100,23 @@ public abstract class PageBase(IPage page)
         var userProfilePage = new UserProfilePage(Page);
         await userProfilePage.WaitForReadyAsync();
         return userProfilePage;
+    }
+
+    public async Task<AdminPage> OpenAdminAsync()
+    {
+        await AccountMenu.ClickAsync();
+        await AdminLink.ClickAsync();
+        var adminPage = new AdminPage(Page);
+        await adminPage.WaitForReadyAsync();
+        return adminPage;
+    }
+
+    public async Task VerifyNoAdminLinkAsync()
+    {
+        await AccountMenu.ClickAsync();
+        await Assertions.Expect(UserProfileLink).ToBeVisibleAsync();
+        await Assertions.Expect(AdminLink).ToHaveCountAsync(0);
+        await AccountMenu.ClickAsync();
     }
 
     public async Task<LoginPage> ClickLogoutAsync()

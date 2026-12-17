@@ -1,0 +1,29 @@
+.admin-section {
+  margin-top: 2rem;
+}
+
+.admin-link {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 1rem;
+}
+
+.admin-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.admin-form input {
+  flex: 1 1 16rem;
+  width: auto;
+}
+
+.admin-table {
+  margin-top: 1rem;
+  caption-side: top;
+}
+
+.admin-table td {
+  overflow-wrap: anywhere;
+}

@@ -25,5 +25,6 @@ internal static class InfrastructureServiceCollectionExtensions
             => sp.GetRequiredService<IMongoClient>().GetDatabase(databaseSettings.DatabaseName));
 
         services.AddScoped<TodoItemRepository>();
+        services.AddScoped<InvitationRepository>();
     }
 }

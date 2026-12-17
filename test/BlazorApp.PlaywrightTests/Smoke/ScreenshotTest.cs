@@ -29,9 +29,6 @@ public class ScreenshotTest(KestrelWebAppFactory<Program> factory)
     private static readonly (string Route, string Name)[] s_anonymousRoutes =
     [
         ("/Account/Register", "register"),
-        ("/Account/ForgotPassword", "forgot-password"),
-        ("/Account/ForgotPasswordConfirmation", "forgot-password-confirmation"),
-        ("/Account/ResendEmailConfirmation", "resend-email-confirmation"),
         ("/Account/ResetPassword?code=Y29kZQ", "reset-password"),
         ("/Account/ResetPasswordConfirmation", "reset-password-confirmation"),
         ("/Account/InvalidPasswordReset", "invalid-password-reset"),
@@ -48,7 +45,8 @@ public class ScreenshotTest(KestrelWebAppFactory<Program> factory)
         ("/Account/Manage/Email", "account-email"),
         ("/Account/Manage/ChangePassword", "account-password"),
         ("/Account/Manage/PersonalData", "account-personal-data"),
-        ("/Account/Manage/DeletePersonalData", "account-delete")
+        ("/Account/Manage/DeletePersonalData", "account-delete"),
+        ("/admin", "admin")
     ];
 
     private readonly List<string> _overflowingPages = [];
@@ -91,7 +89,8 @@ public class ScreenshotTest(KestrelWebAppFactory<Program> factory)
 
         await CaptureAnonymousPagesAsync(page, suffix);
 
-        var email = _faker.Internet.Email();
+        // registers the administrator, so that the administration page is captured too
+        var email = Factory.AdminEmail;
         var password = _faker.Internet.Password(8) + "aA9!";
         var todoPage = await RegisterLoginAsync(page, email, password, suffix);
         await CaptureTodoPageAsync(page, todoPage, suffix);
@@ -121,16 +120,11 @@ public class ScreenshotTest(KestrelWebAppFactory<Program> factory)
 
     private async Task<TodoPage> RegisterLoginAsync(IPage page, string email, string password, string suffix)
     {
-        var registerPage = await new LoginPage(page).OpenRegisterAsync();
+        var registerPage = new RegisterPage(page);
+        await registerPage.NavigateToAsync(ServerAddress, await Factory.CreateInvitationAsync(email));
+        await CaptureAsync(page, "register-invited", suffix);
         await registerPage.EnterCredentialsAsync(email, password, password);
-        var registerConfirmPage = await registerPage.SubmitAndVerifySuccessAsync();
-        await CaptureAsync(page, "register-confirmation", suffix);
-        await registerConfirmPage.ClickConfirmationLinkAsync();
-        await Assertions.Expect(page).ToHaveTitleAsync("Confirm email");
-        await CaptureAsync(page, "confirm-email", suffix);
-        var loginPage = await registerConfirmPage.OpenLoginAsync();
-        await loginPage.EnterCredentialsAsync(email, password);
-        return await loginPage.SubmitAndVerifySuccessAsync();
+        return await registerPage.SubmitAndVerifySuccessAsync();
     }
 
     private async Task CaptureTodoPageAsync(IPage page, TodoPage todoPage, string suffix)

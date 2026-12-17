@@ -8,7 +8,6 @@
 @inject UserManager<ApplicationUser> UserManager
 @inject SignInManager<ApplicationUser> SignInManager
 @inject ILogger<Login> Logger
-@inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
 
 <PageTitle>Log in</PageTitle>
@@ -37,11 +36,7 @@
     </div>
     <button type="submit" class="w-100 btn btn-lg btn-primary">Log in</button>
 </EditForm>
-<div class="card-links">
-    <a href="Account/ForgotPassword">Forgot your password?</a>
-    <a href="@(NavigationManager.GetUriWithQueryParameters("Account/Register", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl }))">Register as a new user</a>
-    <a href="Account/ResendEmailConfirmation">Resend email confirmation</a>
-</div>
+<p class="card-links intro text-center" data-testid="login-help">An administrator gives the invitation link to create an account, and the link to reset a forgotten password.</p>
 
 @code {
     private string? _errorMessage;
