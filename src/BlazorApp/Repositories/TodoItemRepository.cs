@@ -31,22 +31,34 @@ public class TodoItemRepository : RepositoryBase
 
     public virtual async Task CreateAsync(TodoItem todo)
     {
+        CheckTitle(todo);
         if (string.IsNullOrEmpty(todo.Id))
         {
             todo.Id = ObjectId.GenerateNewId().ToString();
         }
 
-        // replaces instead of inserting, so that a retry succeeds when the first save worked but its answer was lost
-        await _todoItems.ReplaceOneAsync(t => t.Id == todo.Id, todo, new ReplaceOptions { IsUpsert = true });
+        // replaces instead of inserting, so that a retry succeeds when the first save worked but its answer was lost,
+        // and the duplicate key error stops an upsert on the identifier of another user's task
+        await _todoItems.ReplaceOneAsync(t => t.Id == todo.Id && t.UserId == todo.UserId, todo, new ReplaceOptions { IsUpsert = true });
     }
 
     public virtual async Task UpdateAsync(TodoItem todo)
     {
-        await _todoItems.ReplaceOneAsync(t => t.Id == todo.Id, todo);
+        CheckTitle(todo);
+        await _todoItems.ReplaceOneAsync(t => t.Id == todo.Id && t.UserId == todo.UserId, todo);
     }
 
-    public virtual async Task DeleteAsync(string id)
+    public virtual async Task DeleteAsync(string userId, string id)
     {
-        await _todoItems.DeleteOneAsync(t => t.Id == id);
+        await _todoItems.DeleteOneAsync(t => t.Id == id && t.UserId == userId);
+    }
+
+    // checks here and not only in the page, because the input limit of the browser can be removed
+    private static void CheckTitle(TodoItem todo)
+    {
+        if (todo.Title.Length > TodoItem.TitleMaxLength)
+        {
+            throw new ArgumentException($"The title has more than {TodoItem.TitleMaxLength} characters.", nameof(todo));
+        }
     }
 }

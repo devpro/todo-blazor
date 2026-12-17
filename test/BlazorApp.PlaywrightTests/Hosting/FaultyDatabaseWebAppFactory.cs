@@ -73,10 +73,10 @@ public class FaultyDatabaseWebAppFactory : KestrelWebAppFactory<Program>
             return base.UpdateAsync(todo);
         }
 
-        public override Task DeleteAsync(string id)
+        public override Task DeleteAsync(string userId, string id)
         {
             faultSwitch.ThrowIfOn();
-            return base.DeleteAsync(id);
+            return base.DeleteAsync(userId, id);
         }
     }
 }

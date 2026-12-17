@@ -36,7 +36,7 @@
 
     <form class="todo-add" @onsubmit="AddTodoAsync">
         <svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-        <input type="text" data-testid="new-input" aria-label="New task" placeholder="Add a task" autocomplete="off"
+        <input type="text" data-testid="new-input" aria-label="New task" placeholder="Add a task" autocomplete="off" maxlength="@TodoItem.TitleMaxLength"
                disabled="@IsLoading" @ref="_newInput" @bind="_newTitle" @bind:event="oninput" />
         <button type="submit" class="btn btn-primary" data-testid="add-button">Add</button>
     </form>
@@ -223,7 +223,7 @@
     private async Task AddTodoAsync()
     {
         var title = _newTitle?.Trim();
-        if (string.IsNullOrEmpty(title) || !_isLoaded)
+        if (string.IsNullOrEmpty(title) || !_isLoaded || !IsTitleAccepted(title))
         {
             return;
         }
@@ -262,6 +262,11 @@
 
     private async Task RenameAsync(TodoItem todo, string title)
     {
+        if (!IsTitleAccepted(title))
+        {
+            return;
+        }
+
         var previousTitle = todo.Title;
         todo.Title = title;
         if (!await TryAsync(() => TodoItemRepository.UpdateAsync(todo), () => RenameAsync(todo, title), $"\"{previousTitle}\" was not renamed."))
@@ -272,7 +277,7 @@
 
     private async Task DeleteAsync(TodoItem todo)
     {
-        if (!await TryAsync(() => TodoItemRepository.DeleteAsync(todo.Id), () => DeleteAsync(todo), $"\"{todo.Title}\" was not deleted."))
+        if (!await TryAsync(() => TodoItemRepository.DeleteAsync(_userId, todo.Id), () => DeleteAsync(todo), $"\"{todo.Title}\" was not deleted."))
         {
             return;
         }
@@ -307,6 +312,19 @@
         {
             _filter = TodoFilter.All;
         }
+    }
+
+    // shows the limit with no retry, because the same title fails again, and only a changed browser page sends a longer one
+    private bool IsTitleAccepted(string title)
+    {
+        if (title.Length <= TodoItem.TitleMaxLength)
+        {
+            return true;
+        }
+
+        _errorMessage = $"A task has at most {TodoItem.TitleMaxLength} characters.";
+        _retry = null;
+        return false;
     }
 
     private bool IsShownDone(TodoItem todo) => _settling.GetValueOrDefault(todo.Id, todo.IsDone);

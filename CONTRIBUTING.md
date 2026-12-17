@@ -224,6 +224,15 @@ docker run --rm -v "$(pwd)":/data cytopia/yamllint .
 
 ## Operations
 
+### MongoDB indexes
+
+The application creates no index.
+An operator runs the script by hand when they administer the database, and can run it again at any time (it needs `mongosh`):
+
+```bash
+scripts/create_mongodb_indexes.sh "<connection-string>" todolist
+```
+
 ### Checking image signature
 
 <!--All images pushed to DockerHub are signed using Cosign (keyless mode via GitHub OIDC).-->

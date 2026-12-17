@@ -19,7 +19,8 @@ var databaseSettings = new DatabaseSettings(builder.Configuration);
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options
         .UseMongoDB(databaseSettings.ConnectionString, databaseSettings.DatabaseName)
-        .EnableSensitiveDataLogging());
+        // keeps the values out of the production logs, because Identity queries hold emails and password hashes
+        .EnableSensitiveDataLogging(builder.Environment.IsDevelopment()));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddIdentityCore<ApplicationUser>(options =>

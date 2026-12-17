@@ -10,7 +10,7 @@
     @if (_isEditing)
     {
         @* selects the text in the browser, because the server cannot do it without a script *@
-        <input type="text" class="todo-edit" aria-label="Task title" onfocus="this.select()"
+        <input type="text" class="todo-edit" aria-label="Task title" maxlength="@TodoItem.TitleMaxLength" onfocus="this.select()"
                @ref="_editInput" @bind="_draft" @bind:event="oninput"
                @onkeydown="HandleKeyDownAsync" @onblur="() => SaveAsync()" />
     }
