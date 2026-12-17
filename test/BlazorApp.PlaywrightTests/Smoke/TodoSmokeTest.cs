@@ -51,6 +51,19 @@ public class TodoSmokeTest(KestrelWebAppFactory<Program> factory)
 
     [Fact]
     [ScreenshotOnFailure]
+    public async Task DeleteTodo_WhenNotUndone_HidesTheMessage()
+    {
+        var password = _faker.Internet.Password(8) + "aA9!";
+        var todoPage = await RegisterLoginUserAsync(_faker.Internet.Email(), password);
+        await todoPage.AddItemAsync("gone");
+        await todoPage.DeleteAsync("gone");
+        await todoPage.VerifyUndoExpiresAsync();
+
+        await DeleteUserAsync(todoPage, password);
+    }
+
+    [Fact]
+    [ScreenshotOnFailure]
     public async Task FilterTodo_ByState_ShowsOnlyTheMatchingTasks()
     {
         var password = _faker.Internet.Password(8) + "aA9!";

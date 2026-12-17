@@ -52,6 +52,7 @@
         </div>
     }
 
+    @* shows no list after a failed load, because an empty one would look like lost tasks *@
     @if (IsLoading)
     {
         <div class="todo-list" data-testid="loading-message" aria-hidden="true">
@@ -61,15 +62,11 @@
             }
         </div>
     }
-    else if (!_isLoaded)
-    {
-        @* shows only the error, because an empty list would look like lost tasks *@
-    }
-    else if (_todos.Count == 0)
+    else if (_isLoaded && _todos.Count == 0)
     {
         @RenderEmpty(("No tasks yet", "Type the first one above, then press Enter."))
     }
-    else
+    else if (_isLoaded)
     {
         var active = _todos.Where(t => !IsShownDone(t)).ToList();
         var done = _todos.Where(IsShownDone).ToList();

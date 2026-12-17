@@ -16,7 +16,7 @@ public class TodoItemRepository : RepositoryBase
 
     protected override string CollectionName => "todo_item";
 
-    public async Task<List<TodoItem>> FindAsync(string userId)
+    public virtual async Task<List<TodoItem>> FindAsync(string userId)
     {
         // sorts on the identifier, because it starts with the creation time
         return await _todoItems.Find(t => t.UserId == userId)
@@ -24,12 +24,12 @@ public class TodoItemRepository : RepositoryBase
             .ToListAsync();
     }
 
-    public async Task<TodoItem> FindByIdAsync(string userId, string id)
+    public virtual async Task<TodoItem> FindByIdAsync(string userId, string id)
     {
         return await _todoItems.Find(t => t.UserId == userId && t.Id == id).FirstOrDefaultAsync();
     }
 
-    public async Task CreateAsync(TodoItem todo)
+    public virtual async Task CreateAsync(TodoItem todo)
     {
         if (string.IsNullOrEmpty(todo.Id))
         {
@@ -40,12 +40,12 @@ public class TodoItemRepository : RepositoryBase
         await _todoItems.ReplaceOneAsync(t => t.Id == todo.Id, todo, new ReplaceOptions { IsUpsert = true });
     }
 
-    public async Task UpdateAsync(TodoItem todo)
+    public virtual async Task UpdateAsync(TodoItem todo)
     {
         await _todoItems.ReplaceOneAsync(t => t.Id == todo.Id, todo);
     }
 
-    public async Task DeleteAsync(string id)
+    public virtual async Task DeleteAsync(string id)
     {
         await _todoItems.DeleteOneAsync(t => t.Id == id);
     }

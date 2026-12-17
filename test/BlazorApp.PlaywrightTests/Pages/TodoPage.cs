@@ -37,6 +37,12 @@ public class TodoPage(IPage page) : PageBase(page)
 
     private ILocator UndoButton => UndoToast.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Undo" });
 
+    private ILocator ErrorMessage => Page.GetByRole(AriaRole.Alert);
+
+    private ILocator RetryButton => ErrorMessage.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Try again" });
+
+    private ILocator EmptyMessage => Page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Name = "No tasks yet" });
+
     private ILocator CompletedButton => Page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Completed" });
 
     private ILocator GetFilterButton(string name) => Page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = name, Exact = true });
@@ -67,6 +73,22 @@ public class TodoPage(IPage page) : PageBase(page)
         await Assertions.Expect(GetRowWithText(title)).ToBeVisibleAsync();
         await Assertions.Expect(NewInput).ToBeFocusedAsync();
         await Assertions.Expect(NewInput).ToHaveValueAsync("");
+    }
+
+    public async Task SubmitItemAsync(string title)
+    {
+        await NewInput.FillAsync(title);
+        await NewInput.PressAsync("Enter");
+    }
+
+    public async Task ClickCheckboxAsync(string title)
+    {
+        await GetCheckbox(await GetRowTestId(title)).ClickAsync();
+    }
+
+    public async Task VerifyNotDoneAsync(string title)
+    {
+        await Assertions.Expect(GetCheckbox(await GetRowTestId(title))).Not.ToBeCheckedAsync();
     }
 
     public async Task CompleteAsync(string title)
@@ -101,11 +123,17 @@ public class TodoPage(IPage page) : PageBase(page)
         return rowTestId;
     }
 
-    public async Task SaveEditAsync(string title, string newTitle)
+    public async Task<string> SubmitEditAsync(string title, string newTitle)
     {
         var rowTestId = await StartEditAsync(title);
         await GetTextbox(rowTestId).FillAsync(newTitle);
         await GetTextbox(rowTestId).PressAsync("Enter");
+        return rowTestId;
+    }
+
+    public async Task SaveEditAsync(string title, string newTitle)
+    {
+        var rowTestId = await SubmitEditAsync(title, newTitle);
 
         await Assertions.Expect(Page.GetByTestId(rowTestId)).ToContainTextAsync(newTitle);
     }
@@ -118,13 +146,39 @@ public class TodoPage(IPage page) : PageBase(page)
         await Assertions.Expect(GetTextbox(rowTestId)).ToBeHiddenAsync();
     }
 
+    public async Task ClickDeleteAsync(string title)
+    {
+        await GetDeleteButton(await GetRowTestId(title)).ClickAsync();
+    }
+
     public async Task DeleteAsync(string title)
     {
-        var rowTestId = await GetRowTestId(title);
-        await GetDeleteButton(rowTestId).ClickAsync();
+        await ClickDeleteAsync(title);
 
         await Assertions.Expect(GetRowWithText(title)).ToBeHiddenAsync();
         await Assertions.Expect(UndoToast).ToContainTextAsync(title);
+    }
+
+    public async Task VerifyUndoExpiresAsync()
+    {
+        // waits longer than the six seconds the message stays
+        await Assertions.Expect(UndoToast).ToBeHiddenAsync(new LocatorAssertionsToBeHiddenOptions { Timeout = 12_000 });
+    }
+
+    public async Task VerifyErrorAsync(string message)
+    {
+        await Assertions.Expect(ErrorMessage).ToContainTextAsync(message);
+    }
+
+    public async Task VerifyNotShownAsEmptyAsync()
+    {
+        await Assertions.Expect(EmptyMessage).ToBeHiddenAsync();
+    }
+
+    public async Task RetryAsync()
+    {
+        await RetryButton.ClickAsync();
+        await Assertions.Expect(ErrorMessage).ToBeHiddenAsync();
     }
 
     public async Task UndoDeleteAsync(string title)
