@@ -1,6 +1,10 @@
 # syntax=docker/dockerfile:1
 
 FROM registry.suse.com/bci/dotnet-aspnet:10.0 AS base
+# upgrades .NET from the Microsoft repository the base image configures, because the SUSE image comes days after a .NET security release
+RUN zypper --non-interactive update --no-recommends \
+        aspnetcore-runtime-10.0 dotnet-host dotnet-hostfxr-10.0 dotnet-runtime-10.0 dotnet-runtime-deps-10.0 && \
+    zypper clean --all
 USER $APP_UID
 WORKDIR /app
 EXPOSE 8080
@@ -26,7 +30,7 @@ RUN --mount=type=secret,id=additional_file_name,env=ADDITIONAL_FILE_NAME \
     fi
 
 FROM registry.suse.com/bci/python:3.14 AS otel-fetch
-ARG OTEL_VERSION=1.17.0
+ARG OTEL_VERSION=1.20.0
 WORKDIR /tmp
 ADD --chmod=644 \
     https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation/releases/download/v${OTEL_VERSION}/checksums.txt \

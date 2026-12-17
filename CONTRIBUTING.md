@@ -247,5 +247,12 @@ dotnet run
 
 ## Run the pipeline locally
 
-[IstarCI](https://github.com/devpro/istarci) runs the GitHub Actions pipeline in Docker before the push.
-`istarci add` and `istarci install-hook` set it up for this repository.
+[IstarCI](https://github.com/devpro/istarci) is recommended but optional:
+the CI is the GitHub Actions pipeline, and IstarCI runs it locally on every commit, in containers, and blocks `git push` when it failed.
+
+```bash
+task ci:setup   # registers this repository and installs the pre-push hook
+task ci         # the runs of the recent commits
+task ci:wait    # waits for the run of HEAD
+task ci:logs    # the output of the last run
+```

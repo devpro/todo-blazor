@@ -20,6 +20,9 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read
+
 concurrency:
   group: "${{ github.ref }}-ci"
   cancel-in-progress: true
