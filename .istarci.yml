@@ -11,7 +11,11 @@ runner:
   # The scan job builds an image and scans it through the host Docker daemon.
   docker: ["image-scan*"]
   # The analysis runs against the SonarQube IstarCI starts on this machine, with a token made there.
-  sonarqube: true
+  sonarqube:
+    gate: true
+    profile: Sonar way comprehensive
+    projects:
+      - todo-blazor
 
 workflow:
   # The pipeline runs on a push to main only, so a local run on a feature branch names it instead of evaluating its triggers.
