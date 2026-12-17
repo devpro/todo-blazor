@@ -3,7 +3,6 @@
   cursor: pointer;
   width: 3.5rem;
   height: 2.5rem;
-  color: white;
   position: absolute;
   top: 0.5rem;
   right: 1rem;
@@ -92,12 +91,12 @@
 }
 
 .nav-item ::deep a.active {
-  background-color: rgba(255,255,255,0.37);
+  background-color: #2a4a7a;
   color: #c9d1d9;
 }
 
 .nav-item ::deep .nav-link:hover {
-  background-color: rgba(255,255,255,0.1);
+  background-color: #1e3d76;
   color: #c9d1d9;
 }
 

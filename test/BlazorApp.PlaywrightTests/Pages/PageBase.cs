@@ -1,5 +1,7 @@
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using AwesomeAssertions;
+using Devpro.TodoList.BlazorApp.PlaywrightTests.Support;
 using Microsoft.Playwright;
 
 namespace Devpro.TodoList.BlazorApp.PlaywrightTests.Pages;
@@ -15,6 +17,8 @@ public abstract class PageBase(IPage page)
     // locators
 
     private ILocator PageHeader => Page.Locator("h1");
+
+    private ILocator MenuButton => Page.GetByTitle("Navigation menu");
 
     private ILocator HomeLink => Page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Home" });
 
@@ -46,7 +50,33 @@ public abstract class PageBase(IPage page)
         await Assertions.Expect(PageHeader).ToHaveTextAsync(header);
     }
 
+    public async Task VerifyMenuCollapsedAsync()
+    {
+        await Assertions.Expect(MenuButton).ToBeVisibleAsync();
+        await Assertions.Expect(HomeLink).ToBeHiddenAsync();
+    }
+
+    /// <summary>
+    /// Verifies the links against the 4.5 ratio WCAG AA asks for normal text, Home being the active one.
+    /// </summary>
+    public async Task VerifySidebarContrastAsync()
+    {
+        const double MinimumRatio = 4.5;
+
+        await Assertions.Expect(HomeLink).ToContainClassAsync("active");
+        (await HomeLink.GetContrastRatioAsync()).Should().BeGreaterThanOrEqualTo(MinimumRatio, "the active link is text");
+        (await LoginLink.GetContrastRatioAsync()).Should().BeGreaterThanOrEqualTo(MinimumRatio, "a link at rest is text");
+        await LoginLink.HoverAsync();
+        (await LoginLink.GetContrastRatioAsync()).Should().BeGreaterThanOrEqualTo(MinimumRatio, "a hovered link is text");
+    }
+
     // actions
+
+    public async Task OpenMenuAsync()
+    {
+        await MenuButton.ClickAsync();
+        await Assertions.Expect(HomeLink).ToBeVisibleAsync();
+    }
 
     public async Task<HomePage> OpenHomeAsync()
     {

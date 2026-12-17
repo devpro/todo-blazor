@@ -82,25 +82,24 @@ h1:focus {
     box-shadow: none !important;
   }
 
-  .nav-item > .nav-link {
+  .nav-item .nav-link {
     color: #c9d1d9 !important;
     background: none !important;
   }
 
-  .nav-item > .nav-link:hover {
+  .nav-item .nav-link:hover {
     color: #c9d1d9 !important;
-    background-color: rgba(255,255,255,0.08) !important;
+    background-color: #20242a !important;
   }
 
   .nav-item > a.active {
-    background-color: rgba(88,166,255,0.22) !important;
+    background-color: #1e324a !important;
     color: #c9d1d9 !important;
   }
 
   .navbar-toggler {
     background-color: rgba(255,255,255,0.08) !important;
     border-color: rgba(255,255,255,0.25) !important;
-    color: #c9d1d9 !important;
   }
 
   .navbar-toggler:focus,
