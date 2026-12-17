@@ -2,7 +2,7 @@
 
 FROM registry.suse.com/bci/dotnet-aspnet:10.0 AS base
 # upgrades .NET from the Microsoft repository the base image configures, because the SUSE image comes days after a .NET security release
-RUN zypper --non-interactive update --no-recommends \
+RUN zypper --non-interactive install --no-recommends \
         aspnetcore-runtime-10.0 dotnet-host dotnet-hostfxr-10.0 dotnet-runtime-10.0 dotnet-runtime-deps-10.0 && \
     zypper clean --all
 USER $APP_UID

@@ -5,7 +5,9 @@ Guidance for coding agents working in this repository.
 ## Project overview
 
 A todo list web application: Blazor Server on .NET 10 / C#, with MongoDB for the todo items and the ASP.NET Core Identity users.
-It is shipped as the `devprofr/todoblazor` container image, and deployed with the Helm chart of `devpro/helm-charts`.
+It is shipped as the `devprofr/todoblazor` container image.
+The Helm chart is `charts/todoblazor` of `devpro/helm-charts`, cloned in `~/repos/helm-charts`.
+It pins the image tag, so it moves to a new version once `pkg.yml` has published the image, and a renamed setting is changed there too.
 
 Path                              | Role
 ----------------------------------|-----------------------------------------------------------------------------------
