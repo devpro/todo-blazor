@@ -22,6 +22,6 @@ database.users.createIndex({ normalized_username: 1 }, { name: "normalized_usern
 database.users.createIndex({ normalized_emailaddress: 1 }, { name: "normalized_emailaddress_1" });
 
 for (const name of ["todo_item", "users"]) {
-  print(`${name}: ${database.getCollection(name).getIndexes().map(i => i.name).join(", ")}`);
+  print(name + ": " + database.getCollection(name).getIndexes().map(i => i.name).join(", "));
 }
 '
