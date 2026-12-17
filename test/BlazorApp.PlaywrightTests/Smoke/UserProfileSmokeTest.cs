@@ -19,9 +19,9 @@ public class UserProfileSmokeTest(KestrelWebAppFactory<Program> factory)
             PhoneNumber = _faker.Phone.PhoneNumber()
         };
 
-        var homePage = await RegisterLoginUserAsync(userInfo.Email, userInfo.Password);
+        var todoPage = await RegisterLoginUserAsync(userInfo.Email, userInfo.Password);
 
-        var profilePage = await homePage.OpenUserProfileAsync();
+        var profilePage = await todoPage.OpenUserProfileAsync();
         await profilePage.UpdateProfileAsync(userInfo.Email, userInfo.PhoneNumber);
 
         await DeleteUserAsync(profilePage, userInfo.Password);
@@ -37,9 +37,9 @@ public class UserProfileSmokeTest(KestrelWebAppFactory<Program> factory)
             Password = _faker.Internet.Password(8) + "aA9!"
         };
 
-        var homePage = await RegisterLoginUserAsync(userInfo.Email, userInfo.Password);
+        var todoPage = await RegisterLoginUserAsync(userInfo.Email, userInfo.Password);
 
-        var profilePage = await homePage.OpenUserProfileAsync();
+        var profilePage = await todoPage.OpenUserProfileAsync();
         await profilePage.OpenEmailSectionAsync();
         await profilePage.UpdateEmailAsync(userInfo.Email, userInfo.Email);
         await profilePage.UpdateEmailAsync(userInfo.Email, userInfo.Email + "o");
@@ -57,9 +57,9 @@ public class UserProfileSmokeTest(KestrelWebAppFactory<Program> factory)
             Password = _faker.Internet.Password(8) + "aA9!"
         };
 
-        var homePage = await RegisterLoginUserAsync(userInfo.Email, userInfo.Password);
+        var todoPage = await RegisterLoginUserAsync(userInfo.Email, userInfo.Password);
 
-        var profilePage = await homePage.OpenUserProfileAsync();
+        var profilePage = await todoPage.OpenUserProfileAsync();
         await profilePage.OpenPasswordSectionAsync();
         await profilePage.UpdatePasswordAsync(userInfo.Password, userInfo.Password + "o");
 
@@ -72,9 +72,9 @@ public class UserProfileSmokeTest(KestrelWebAppFactory<Program> factory)
     {
         var userInfo = new { Email = _faker.Internet.Email(), Password = _faker.Internet.Password(8) + "aA9!" };
 
-        var homePage = await RegisterLoginUserAsync(userInfo.Email, userInfo.Password);
+        var todoPage = await RegisterLoginUserAsync(userInfo.Email, userInfo.Password);
 
-        var profilePage = await homePage.OpenUserProfileAsync();
+        var profilePage = await todoPage.OpenUserProfileAsync();
         await profilePage.OpenPersonalDataSectionAsync();
         await profilePage.ClickAndConfirmDeletionAsync(userInfo.Password);
     }
@@ -85,9 +85,7 @@ public class UserProfileSmokeTest(KestrelWebAppFactory<Program> factory)
     {
         var userInfo = new { Email = _faker.Internet.Email(), Password = _faker.Internet.Password(8) + "aA9!" };
 
-        var homePage = await RegisterUserAsync(userInfo.Email, userInfo.Password);
-
-        var loginPage = await homePage.OpenLoginAsync();
+        var loginPage = await RegisterUserAsync(userInfo.Email, userInfo.Password);
         var resendEmailConfirmationPage = await loginPage.OpenResendEmailConfirmationPage();
         await resendEmailConfirmationPage.SubmitAsync("The Email field is required.");
     }
@@ -98,9 +96,7 @@ public class UserProfileSmokeTest(KestrelWebAppFactory<Program> factory)
     {
         var userInfo = new { Email = _faker.Internet.Email(), Password = _faker.Internet.Password(8) + "aA9!" };
 
-        var homePage = await RegisterUserAsync(userInfo.Email, userInfo.Password);
-
-        var loginPage = await homePage.OpenLoginAsync();
+        var loginPage = await RegisterUserAsync(userInfo.Email, userInfo.Password);
         var resendEmailConfirmationPage = await loginPage.OpenResendEmailConfirmationPage();
         await resendEmailConfirmationPage.EnterEmailAsync(userInfo.Email);
         await resendEmailConfirmationPage.SubmitAsync("Verification email sent. Please check your email.");
@@ -112,9 +108,7 @@ public class UserProfileSmokeTest(KestrelWebAppFactory<Program> factory)
     {
         var userInfo = new { Email = _faker.Internet.Email(), Password = _faker.Internet.Password(8) + "aA9!" };
 
-        var homePage = await RegisterUserAsync(userInfo.Email, userInfo.Password);
-
-        var loginPage = await homePage.OpenLoginAsync();
+        var loginPage = await RegisterUserAsync(userInfo.Email, userInfo.Password);
         var forgotPasswordPage = await loginPage.OpenForgotPasswordPage();
         await forgotPasswordPage.SubmitErrorAsync("The Email field is required.");
     }
@@ -125,9 +119,7 @@ public class UserProfileSmokeTest(KestrelWebAppFactory<Program> factory)
     {
         var userInfo = new { Email = _faker.Internet.Email(), Password = _faker.Internet.Password(8) + "aA9!" };
 
-        var homePage = await RegisterUserAsync(userInfo.Email, userInfo.Password);
-
-        var loginPage = await homePage.OpenLoginAsync();
+        var loginPage = await RegisterUserAsync(userInfo.Email, userInfo.Password);
         var forgotPasswordPage = await loginPage.OpenForgotPasswordPage();
         await forgotPasswordPage.EnterEmailAsync(userInfo.Email);
         var forgotPasswordConfirmationPage = await forgotPasswordPage.SubmitSuccessAsync();

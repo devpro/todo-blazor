@@ -1,4 +1,5 @@
 using Devpro.TodoList.BlazorApp.Models;
+using MongoDB.Bson;
 using MongoDB.Driver;
 
 namespace Devpro.TodoList.BlazorApp.Repositories;
@@ -17,7 +18,10 @@ public class TodoItemRepository : RepositoryBase
 
     public async Task<List<TodoItem>> FindAsync(string userId)
     {
-        return await _todoItems.Find(t => t.UserId == userId).ToListAsync();
+        // sorts on the identifier, because it starts with the creation time
+        return await _todoItems.Find(t => t.UserId == userId)
+            .SortByDescending(t => t.Id)
+            .ToListAsync();
     }
 
     public async Task<TodoItem> FindByIdAsync(string userId, string id)
@@ -27,7 +31,13 @@ public class TodoItemRepository : RepositoryBase
 
     public async Task CreateAsync(TodoItem todo)
     {
-        await _todoItems.InsertOneAsync(todo);
+        if (string.IsNullOrEmpty(todo.Id))
+        {
+            todo.Id = ObjectId.GenerateNewId().ToString();
+        }
+
+        // replaces instead of inserting, so that a retry succeeds when the first save worked but its answer was lost
+        await _todoItems.ReplaceOneAsync(t => t.Id == todo.Id, todo, new ReplaceOptions { IsUpsert = true });
     }
 
     public async Task UpdateAsync(TodoItem todo)

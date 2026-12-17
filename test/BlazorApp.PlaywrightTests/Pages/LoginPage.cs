@@ -25,6 +25,12 @@ public class LoginPage(IPage page) : PageBase(page)
 
     // actions
 
+    public async Task NavigateToAsync(string address)
+    {
+        await Page.GotoAsync(address);
+        await WaitForReadyAsync();
+    }
+
     public async Task EnterCredentialsAsync(string username, string password)
     {
         await EmailInput.FillAsync(username);
@@ -38,13 +44,13 @@ public class LoginPage(IPage page) : PageBase(page)
         await Assertions.Expect(ErrorMessage).ToHaveTextAsync(message);
     }
 
-    public async Task<HomePage> SubmitAndVerifySuccessAsync()
+    public async Task<TodoPage> SubmitAndVerifySuccessAsync()
     {
         await LoginButton.ClickAsync();
         await Assertions.Expect(ErrorMessage).ToBeHiddenAsync();
-        var homePage = new HomePage(Page);
-        await homePage.WaitForReadyAsync();
-        return homePage;
+        var todoPage = new TodoPage(Page);
+        await todoPage.WaitForReadyAsync();
+        return todoPage;
     }
 
     public async Task<ResendEmailConfirmationPage> OpenResendEmailConfirmationPage()

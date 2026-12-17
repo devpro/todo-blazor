@@ -18,19 +18,17 @@ public abstract class PageBase(IPage page)
 
     private ILocator PageHeader => Page.Locator("h1");
 
-    private ILocator MenuButton => Page.GetByTitle("Navigation menu");
+    private ILocator AccountMenu => Page.GetByLabel("Account menu");
 
-    private ILocator HomeLink => Page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Home" });
+    private ILocator HomeLink => Page.GetByTestId("home-link");
 
-    private ILocator TodoLink => Page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Todo" });
-
-    private ILocator LoginLink => Page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Login" });
+    private ILocator LoginLink => Page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Log in", Exact = true });
 
     private ILocator RegisterLink => Page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Register", Exact = true });
 
     private ILocator UserProfileLink => Page.GetByTestId("user-profile-link");
 
-    private ILocator LogoutLink => Page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Logout" });
+    private ILocator LogoutLink => Page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Log out" });
 
     // assertions
 
@@ -50,21 +48,26 @@ public abstract class PageBase(IPage page)
         await Assertions.Expect(PageHeader).ToHaveTextAsync(header);
     }
 
-    public async Task VerifyMenuCollapsedAsync()
+    public async Task VerifyTopBarFitsAsync()
     {
-        await Assertions.Expect(MenuButton).ToBeVisibleAsync();
-        await Assertions.Expect(HomeLink).ToBeHiddenAsync();
+        await Assertions.Expect(HomeLink).ToBeInViewportAsync(new LocatorAssertionsToBeInViewportOptions { Ratio = 1 });
+        await Assertions.Expect(LoginLink).ToBeInViewportAsync(new LocatorAssertionsToBeInViewportOptions { Ratio = 1 });
+        await Assertions.Expect(RegisterLink).ToBeInViewportAsync(new LocatorAssertionsToBeInViewportOptions { Ratio = 1 });
+    }
+
+    public async Task VerifyThemeAsync(string theme)
+    {
+        await Assertions.Expect(Page.Locator("html")).ToHaveAttributeAsync("data-bs-theme", theme);
     }
 
     /// <summary>
-    /// Verifies the links against the 4.5 ratio WCAG AA asks for normal text, Home being the active one.
+    /// Verifies the links against the 4.5 ratio WCAG AA asks for normal text.
     /// </summary>
-    public async Task VerifySidebarContrastAsync()
+    public async Task VerifyTopBarContrastAsync()
     {
         const double MinimumRatio = 4.5;
 
-        await Assertions.Expect(HomeLink).ToContainClassAsync("active");
-        (await HomeLink.GetContrastRatioAsync()).Should().BeGreaterThanOrEqualTo(MinimumRatio, "the active link is text");
+        (await HomeLink.GetContrastRatioAsync()).Should().BeGreaterThanOrEqualTo(MinimumRatio, "the home link is text");
         (await LoginLink.GetContrastRatioAsync()).Should().BeGreaterThanOrEqualTo(MinimumRatio, "a link at rest is text");
         await LoginLink.HoverAsync();
         (await LoginLink.GetContrastRatioAsync()).Should().BeGreaterThanOrEqualTo(MinimumRatio, "a hovered link is text");
@@ -72,18 +75,15 @@ public abstract class PageBase(IPage page)
 
     // actions
 
-    public async Task OpenMenuAsync()
-    {
-        await MenuButton.ClickAsync();
-        await Assertions.Expect(HomeLink).ToBeVisibleAsync();
-    }
+    public async Task ToggleAccountMenuAsync() => await AccountMenu.ClickAsync();
 
-    public async Task<HomePage> OpenHomeAsync()
+    public async Task SelectThemeAsync(string name)
     {
-        await HomeLink.ClickAsync();
-        var homePage = new HomePage(Page);
-        await homePage.WaitForReadyAsync();
-        return homePage;
+        var button = Page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = name, Exact = true });
+        await AccountMenu.ClickAsync();
+        await button.ClickAsync();
+        await Assertions.Expect(button).ToHaveAttributeAsync("aria-pressed", "true");
+        await AccountMenu.ClickAsync();
     }
 
     public async Task<LoginPage> OpenLoginAsync()
@@ -104,22 +104,16 @@ public abstract class PageBase(IPage page)
 
     public async Task<UserProfilePage> OpenUserProfileAsync()
     {
+        await AccountMenu.ClickAsync();
         await UserProfileLink.ClickAsync();
         var userProfilePage = new UserProfilePage(Page);
         await userProfilePage.WaitForReadyAsync();
         return userProfilePage;
     }
 
-    public async Task<HomePage> ClickLogoutAsync()
+    public async Task<LoginPage> ClickLogoutAsync()
     {
-        await LogoutLink.ClickAsync();
-        var homePage = new HomePage(Page);
-        await homePage.WaitForReadyAsync();
-        return homePage;
-    }
-
-    public async Task<LoginPage> ClickLogoutFromAuthorizedAsync()
-    {
+        await AccountMenu.ClickAsync();
         await LogoutLink.ClickAsync();
         var loginPage = new LoginPage(Page);
         await loginPage.WaitForReadyAsync();
@@ -128,7 +122,7 @@ public abstract class PageBase(IPage page)
 
     public async Task<TodoPage> OpenTodoAsync()
     {
-        await TodoLink.ClickAsync();
+        await HomeLink.ClickAsync();
         var todoPage = new TodoPage(Page);
         await todoPage.WaitForReadyAsync();
         return todoPage;

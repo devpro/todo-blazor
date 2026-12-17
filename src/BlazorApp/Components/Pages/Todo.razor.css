@@ -1,61 +1,235 @@
-.card-header {
-  padding: 1.25rem 1.5rem;
+.todo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
 }
 
-.card-header h3 {
-  font-weight: 500;
+.todo-head h1 {
+  margin: 0;
 }
 
-.list-group-item {
-  border-left: 0;
-  border-right: 0;
-  transition: background-color 0.12s;
+.todo-count {
+  margin: 0.125rem 0 0;
+  color: var(--app-muted);
 }
 
-.list-group-item:hover {
-  background-color: #f8f9fa;
+.todo-add {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding: 0.5rem 0.5rem 0.5rem 1.125rem;
+  border: 1px solid var(--app-control);
+  border-radius: var(--app-radius);
+  background-color: var(--app-surface);
+  box-shadow: var(--app-shadow);
 }
 
-.form-check-input {
-  cursor: pointer;
-  width: 1.4em;
-  height: 1.4em;
+.todo-add:focus-within {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 3px var(--app-accent-ring);
 }
 
-.form-check-label {
-  cursor: pointer;
-  font-size: 1.1rem;
-  line-height: 1.5;
+.todo-add .icon {
+  color: var(--app-muted);
 }
 
-.input-group-lg .form-control {
-  border-radius: 0.375rem 0 0 0.375rem;
+.todo-add input {
+  flex: 1;
+  min-width: 0;
+  height: 2.625rem;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--app-text);
+  font-size: 1.0625rem;
 }
 
-.btn-primary {
-  border-radius: 0 0.375rem 0.375rem 0;
+.todo-add input::placeholder {
+  color: var(--app-muted);
+  opacity: 1;
 }
 
-@media (max-width: 576px) {
-  .input-group-lg {
-    flex-direction: column;
-  }
-
-  .input-group-lg .form-control,
-  .input-group-lg .btn {
-    border-radius: 0.375rem;
-  }
-
-  .input-group-lg .btn {
-    margin-top: 0.5rem;
-  }
+.todo-add .btn {
+  padding: 0.5rem 1.125rem;
 }
 
-.flex-grow-1[style*="cursor: text"] {
+/* mutes the button without disabling it, because a disabled one blocks Enter until the server has seen the text */
+.todo-add input:placeholder-shown + .btn {
+  --bs-btn-color: var(--app-muted);
+  --bs-btn-bg: var(--app-track);
+  --bs-btn-border-color: var(--app-track);
+}
+
+.todo-list {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius);
+  background-color: var(--app-surface);
+  box-shadow: var(--app-shadow);
+  list-style: none;
+}
+
+.todo-fold {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0.625rem;
+  padding: 0.375rem 0.5rem;
+  border: 0;
+  border-radius: var(--app-radius-small);
+  background: none;
+  color: var(--app-muted);
+  font-weight: 550;
+}
+
+.todo-fold:hover {
+  color: var(--app-text);
+}
+
+.todo-fold .icon {
+  transition: transform 0.16s;
+}
+
+.todo-fold[aria-expanded="true"] .icon {
+  transform: rotate(90deg);
+}
+
+.todo-empty {
+  padding: 3.5rem 1.25rem;
+  border: 1px dashed var(--app-line);
+  border-radius: var(--app-radius);
+  text-align: center;
+}
+
+.todo-empty .icon {
+  margin: 0 auto 0.875rem;
+  color: var(--app-accent);
+}
+
+.todo-empty h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.todo-empty p {
+  margin: 0;
+  color: var(--app-muted);
+}
+
+.todo-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding: 0.625rem 0.625rem 0.625rem 1rem;
+  border: 1px solid var(--app-danger);
+  border-radius: var(--app-radius);
+  background-color: var(--app-surface);
+  overflow-wrap: anywhere;
+}
+
+.todo-error button {
+  flex: none;
   padding: 0.375rem 0.75rem;
-  border-radius: 0.25rem;
+  border: 0;
+  border-radius: var(--app-radius-small);
+  background: none;
+  color: var(--app-danger);
+  font-weight: 600;
 }
 
-.flex-grow-1[style*="cursor: text"]:hover {
-  background-color: #f1f3f5;
+.todo-error button:hover {
+  background-color: var(--app-hover);
+}
+
+.todo-skeleton {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  height: 3.375rem;
+  padding: 0 1.125rem;
+}
+
+.todo-skeleton + .todo-skeleton {
+  border-top: 1px solid var(--app-line);
+}
+
+.todo-skeleton span {
+  height: 0.875rem;
+  border-radius: 0.4375rem;
+  background-color: var(--app-line);
+}
+
+.todo-skeleton span:first-child {
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+}
+
+.todo-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: 0.5rem 0.5rem 0.5rem 1.125rem;
+  border-radius: var(--app-radius);
+  background-color: var(--app-toast);
+  color: var(--app-on-toast);
+  box-shadow: var(--app-shadow-high);
+  translate: -50% 0;
+}
+
+.todo-toast span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.todo-toast button {
+  padding: 0.4375rem 0.75rem;
+  border: 0;
+  border-radius: var(--app-radius-small);
+  background: none;
+  color: var(--app-toast-action);
+  font-weight: 650;
+}
+
+.todo-toast button:focus-visible {
+  outline-color: var(--app-toast-action);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .todo-skeleton span {
+    animation: todo-breathe 1.4s ease-in-out infinite alternate;
+  }
+
+  .todo-toast {
+    animation: todo-rise 0.2s ease-out;
+  }
+}
+
+@keyframes todo-breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@keyframes todo-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 }

@@ -34,33 +34,33 @@ public class AuthenticationSteps(ScenarioContext scenarioContext)
         SetCurrentPage(loginPage);
     }
 
-    [Then("I am on the home page after successful login")]
-    public async Task OnTheHomePageAfterSuccessfulLogin()
+    [Then("I am on the todo page after successful login")]
+    public async Task OnTheTodoPageAfterSuccessfulLogin()
     {
         var loginPage = GetCurrentPage<LoginPage>();
-        var homePage = await loginPage.SubmitAndVerifySuccessAsync();
-        SetCurrentPage(homePage);
+        var todoPage = await loginPage.SubmitAndVerifySuccessAsync();
+        SetCurrentPage(todoPage);
     }
 
     [Given("I am logged in")]
     public async Task AmLoggedIn()
     {
         await LoginRegistered();
-        await OnTheHomePageAfterSuccessfulLogin();
+        await OnTheTodoPageAfterSuccessfulLogin();
     }
 
-    [When("I click logout from the home page")]
+    [When("I click logout")]
     public async Task ClickLogout()
     {
         var currentPage = GetCurrentPage<PageBase>();
-        var homePage = await currentPage.ClickLogoutAsync();
-        SetCurrentPage(homePage);
+        var loginPage = await currentPage.ClickLogoutAsync();
+        SetCurrentPage(loginPage);
     }
 
-    [Then("I am back on the home page")]
-    public void BackOnTheHomePageLoggedOutState()
+    [Then("I am back on the login page")]
+    public async Task BackOnTheLoginPage()
     {
-        var homePage = GetCurrentPage<HomePage>();
-        SetCurrentPage(homePage);
+        var loginPage = GetCurrentPage<LoginPage>();
+        await loginPage.VerifyPageHeaderAsync("Log in");
     }
 }

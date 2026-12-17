@@ -31,31 +31,31 @@ public abstract class SmokeTestBase(KestrelWebAppFactory<Program> factory)
         });
     }
 
-    protected async Task<HomePage> OpenHomePageAsync()
+    protected string ServerAddress => factory.ServerAddress;
+
+    /// <summary>
+    /// Opens the root address, which shows the login page to a visitor.
+    /// </summary>
+    protected async Task<LoginPage> OpenAppAsync(IPage? page = null)
     {
-        var homePage = new HomePage(Page);
-        await homePage.NavigateToAsync(factory.ServerAddress);
-        return homePage;
+        var loginPage = new LoginPage(page ?? Page);
+        await loginPage.NavigateToAsync(ServerAddress);
+        return loginPage;
     }
 
-    protected async Task<HomePage> RegisterUserAsync(string username, string password)
+    protected async Task<LoginPage> RegisterUserAsync(string username, string password)
     {
-        var homePage = await OpenHomePageAsync();
-        var registerPage = await homePage.OpenRegisterAsync();
+        var loginPage = await OpenAppAsync();
+        var registerPage = await loginPage.OpenRegisterAsync();
         await registerPage.EnterCredentialsAsync(username, password, password);
         var registerConfirmPage = await registerPage.SubmitAndVerifySuccessAsync();
         await registerConfirmPage.ClickConfirmationLinkAsync();
-        return await registerConfirmPage.OpenHomeAsync();
+        return await registerConfirmPage.OpenLoginAsync();
     }
 
-    protected async Task<HomePage> RegisterLoginUserAsync(string username, string password)
+    protected async Task<TodoPage> RegisterLoginUserAsync(string username, string password)
     {
-        var homePage = await OpenHomePageAsync();
-        var registerPage = await homePage.OpenRegisterAsync();
-        await registerPage.EnterCredentialsAsync(username, password, password);
-        var registerConfirmPage = await registerPage.SubmitAndVerifySuccessAsync();
-        await registerConfirmPage.ClickConfirmationLinkAsync();
-        var loginPage = await registerConfirmPage.OpenLoginAsync();
+        var loginPage = await RegisterUserAsync(username, password);
         await loginPage.EnterCredentialsAsync(username, password);
         return await loginPage.SubmitAndVerifySuccessAsync();
     }

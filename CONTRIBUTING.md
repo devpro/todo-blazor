@@ -118,6 +118,21 @@ Generate tests with:
 pwsh test/BlazorApp.PlaywrightTests/bin/Debug/net10.0/playwright.ps1 codegen https://localhost:7099/
 ```
 
+### Screenshot check
+
+`ScreenshotTest` captures every page on a phone, a tablet, a laptop and a large monitor, in light and dark, for a visual review after a UI change.
+It also fails when a page scrolls sideways.
+It is optional, and skipped unless it is enabled:
+
+```bash
+E2E_SCREENSHOT_CHECK=true dotnet test --project test/BlazorApp.PlaywrightTests --filter-class "*ScreenshotTest"
+```
+
+Variable               | Default                            | Purpose
+-----------------------|------------------------------------|-------------------------------
+`E2E_SCREENSHOT_CHECK` | `false`                            | Runs `ScreenshotTest`
+`E2E_SCREENSHOT_DIR`   | `bin/<config>/net10.0/screenshots` | Where the captures are written
+
 ## IDE
 
 ### Rider
