@@ -29,8 +29,10 @@ RUN --mount=type=secret,id=additional_file_name,env=ADDITIONAL_FILE_NAME \
         echo "$ADDITIONAL_FILE_CONTENT" > "/app/publish/${ADDITIONAL_FILE_NAME}"; \
     fi
 
-FROM registry.suse.com/bci/python:3.14 AS otel-fetch
+FROM registry.suse.com/bci/dotnet-sdk:10.0 AS otel-fetch
 ARG OTEL_VERSION=1.20.0
+RUN zypper --non-interactive install --no-recommends gawk unzip && \
+    zypper clean --all
 WORKDIR /tmp
 ADD --chmod=644 \
     https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation/releases/download/v${OTEL_VERSION}/checksums.txt \
@@ -42,7 +44,7 @@ RUN awk \
         print $1 "  otel.zip" \
     }' checksums.txt | \
     sha256sum -c -
-RUN python3 -c 'import zipfile; zipfile.ZipFile("otel.zip").extractall("/otel-ai")' && \
+RUN unzip -q otel.zip -d /otel-ai && \
     rm -f otel.zip checksums.txt
 
 FROM base AS final
