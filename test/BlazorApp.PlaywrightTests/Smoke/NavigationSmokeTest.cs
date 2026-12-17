@@ -7,7 +7,7 @@ using Xunit;
 namespace Devpro.TodoList.BlazorApp.PlaywrightTests.Smoke;
 
 public class NavigationSmokeTest(KestrelWebAppFactory<Program> factory)
-    : SmokeTestBase(factory)
+    : SmokeTestBase(factory), IClassFixture<KestrelWebAppFactory<Program>>
 {
     [Theory]
     [InlineData(ColorScheme.Light, "light")]

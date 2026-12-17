@@ -10,7 +10,7 @@ using Xunit;
 namespace Devpro.TodoList.BlazorApp.PlaywrightTests.Smoke;
 
 public abstract class SmokeTestBase(KestrelWebAppFactory<Program> factory)
-    : PageTest(), IClassFixture<KestrelWebAppFactory<Program>>
+    : PageTest()
 {
     protected readonly Faker _faker = new();
 

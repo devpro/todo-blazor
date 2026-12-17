@@ -16,7 +16,7 @@ namespace Devpro.TodoList.BlazorApp.PlaywrightTests.Smoke;
 /// Runs only when <c>E2E_SCREENSHOT_CHECK</c> is <c>true</c>.
 /// </summary>
 public class ScreenshotTest(KestrelWebAppFactory<Program> factory)
-    : SmokeTestBase(factory)
+    : SmokeTestBase(factory), IClassFixture<KestrelWebAppFactory<Program>>
 {
     private static readonly (string Name, int Width, int Height, bool IsTouch)[] s_viewports =
     [

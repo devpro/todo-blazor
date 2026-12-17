@@ -6,7 +6,7 @@ using Xunit;
 namespace Devpro.TodoList.BlazorApp.PlaywrightTests.Smoke;
 
 public class UserProfileSmokeTest(KestrelWebAppFactory<Program> factory)
-    : SmokeTestBase(factory)
+    : SmokeTestBase(factory), IClassFixture<KestrelWebAppFactory<Program>>
 {
     [Fact]
     [ScreenshotOnFailure]

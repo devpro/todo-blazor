@@ -10,7 +10,7 @@ using Xunit;
 namespace Devpro.TodoList.BlazorApp.PlaywrightTests.Smoke;
 
 public class LoginSmokeTest(KestrelWebAppFactory<Program> factory)
-    : SmokeTestBase(factory)
+    : SmokeTestBase(factory), IClassFixture<KestrelWebAppFactory<Program>>
 {
     private readonly KestrelWebAppFactory<Program> _factory = factory;
 

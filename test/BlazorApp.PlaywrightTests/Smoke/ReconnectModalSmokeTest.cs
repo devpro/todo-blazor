@@ -8,7 +8,7 @@ using Xunit;
 namespace Devpro.TodoList.BlazorApp.PlaywrightTests.Smoke;
 
 public class ReconnectModalSmokeTest(KestrelWebAppFactory<Program> factory)
-    : SmokeTestBase(factory)
+    : SmokeTestBase(factory), IClassFixture<KestrelWebAppFactory<Program>>
 {
     [Fact]
     [ScreenshotOnFailure]
