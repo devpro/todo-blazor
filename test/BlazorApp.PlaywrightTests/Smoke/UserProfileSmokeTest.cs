@@ -29,26 +29,6 @@ public class UserProfileSmokeTest(KestrelWebAppFactory<Program> factory)
 
     [Fact]
     [ScreenshotOnFailure]
-    public async Task UpdateEmail_Succeeds()
-    {
-        var userInfo = new
-        {
-            Email = _faker.Internet.Email(),
-            Password = _faker.Internet.Password(8) + "aA9!"
-        };
-
-        var todoPage = await RegisterLoginUserAsync(userInfo.Email, userInfo.Password);
-
-        var profilePage = await todoPage.OpenUserProfileAsync();
-        await profilePage.OpenEmailSectionAsync();
-        await profilePage.UpdateEmailAsync(userInfo.Email, userInfo.Email);
-        await profilePage.UpdateEmailAsync(userInfo.Email, userInfo.Email + "o");
-
-        await DeleteUserAsync(profilePage, userInfo.Password);
-    }
-
-    [Fact]
-    [ScreenshotOnFailure]
     public async Task UpdatePassword_Succeeds()
     {
         var userInfo = new

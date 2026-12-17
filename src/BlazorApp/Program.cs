@@ -39,7 +39,6 @@ builder.Services.AddSingleton<IAuthorizationHandler, AdminAuthorizationHandler>(
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy(AdminPolicy.Name, policy => policy.AddRequirements(new AdminRequirement()));
 
-builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 builder.Services.AddTransient<IUserStore<ApplicationUser>, UserStore>();
 builder.Services.AddTransient<IRoleStore<IdentityRole<MongoDB.Bson.ObjectId>>, RoleStore<IdentityRole<MongoDB.Bson.ObjectId>>>();
 

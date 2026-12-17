@@ -23,16 +23,6 @@ public class UserProfilePage(IPage page) : PageBase(page)
 
     private ILocator SaveButton => Page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Save" });
 
-    private ILocator EmailSectionLink => Page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Email" });
-
-    private ILocator EmailSectionHeader => Page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Name = "Manage email" });
-
-    private ILocator EmailField => Page.GetByRole(AriaRole.Textbox, new PageGetByRoleOptions { Name = "Email", Exact = true });
-
-    private ILocator NewEmailField => Page.GetByLabel("New email");
-
-    private ILocator ChangeEmailButton => Page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Change email" });
-
     private ILocator PasswordSectionLink => Page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Password" });
 
     private ILocator PasswordSectionHeader => Page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Name = "Change password" });
@@ -74,24 +64,6 @@ public class UserProfilePage(IPage page) : PageBase(page)
         await SaveButton.ClickAsync();
         await Assertions.Expect(AlertMessage).ToBeVisibleAsync();
         await Assertions.Expect(AlertMessage).ToContainTextAsync("Your profile has been updated");
-    }
-
-    public async Task OpenEmailSectionAsync()
-    {
-        await EmailSectionLink.ClickAsync();
-        await Assertions.Expect(EmailSectionHeader).ToBeVisibleAsync();
-    }
-
-    public async Task UpdateEmailAsync(string oldEmail, string newEmail)
-    {
-        await Assertions.Expect(EmailField).ToHaveValueAsync(oldEmail);
-        await Assertions.Expect(NewEmailField).ToBeEnabledAsync();
-        await NewEmailField.FillAsync(newEmail);
-        await ChangeEmailButton.ClickAsync();
-        await Assertions.Expect(AlertMessage).ToBeVisibleAsync();
-        await Assertions.Expect(AlertMessage).ToContainTextAsync(oldEmail != newEmail
-            ? "Confirmation link to change email sent. Please check your email."
-            : "Your email is unchanged.");
     }
 
     public async Task OpenPasswordSectionAsync()

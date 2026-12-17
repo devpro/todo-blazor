@@ -42,7 +42,6 @@ public class ScreenshotTest(KestrelWebAppFactory<Program> factory)
     private static readonly (string Route, string Name)[] s_accountRoutes =
     [
         ("/Account/Manage", "account-profile"),
-        ("/Account/Manage/Email", "account-email"),
         ("/Account/Manage/ChangePassword", "account-password"),
         ("/Account/Manage/PersonalData", "account-personal-data"),
         ("/Account/Manage/DeletePersonalData", "account-delete"),
