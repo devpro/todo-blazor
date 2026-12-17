@@ -1,5 +1,3 @@
-﻿using Withywoods.Configuration;
-
 namespace Devpro.TodoList.BlazorApp.Configuration;
 
 public class DatabaseSettings(IConfiguration configuration)

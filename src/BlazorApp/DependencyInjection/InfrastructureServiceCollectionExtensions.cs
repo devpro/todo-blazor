@@ -1,4 +1,4 @@
-﻿using MongoDB.Bson;
+using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Driver;
 
@@ -25,5 +25,6 @@ internal static class InfrastructureServiceCollectionExtensions
             => sp.GetRequiredService<IMongoClient>().GetDatabase(databaseSettings.DatabaseName));
 
         services.AddScoped<TodoItemRepository>();
+        services.AddScoped<InvitationRepository>();
     }
 }

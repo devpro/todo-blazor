@@ -20,7 +20,8 @@
 }
 
 #components-reconnect-modal {
-  background-color: white;
+  background-color: var(--app-surface);
+  color: var(--app-text);
   width: 20rem;
   margin: 20vh auto;
   padding: 2rem;
@@ -36,6 +37,14 @@
     animation-timing-function: cubic-bezier(.05, .89, .25, 1.02), ease-in-out;
     animation-delay: 0.3s, 0.3s;
     animation-fill-mode: both;
+  }
+}
+
+/* sets opacity too, because the fade-in this removes is what makes the open modal visible */
+@media (prefers-reduced-motion: reduce) {
+  #components-reconnect-modal[open] {
+    animation: none;
+    opacity: 1;
   }
 }
 
@@ -119,6 +128,14 @@
 
 .components-rejoining-animation div:nth-child(2) {
   animation-delay: -0.5s;
+}
+
+/* gives the still rings a size, because the moving ones get theirs from the keyframes */
+@media (prefers-reduced-motion: reduce) {
+  .components-rejoining-animation div {
+    animation: none;
+    inset: 0;
+  }
 }
 
 @keyframes components-rejoining-animation {
