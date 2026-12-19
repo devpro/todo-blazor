@@ -1,4 +1,4 @@
-// hack: overrides https://github.com/dotnet/dotnet/blob/main/src/aspnetcore/src/Identity/EntityFrameworkCore/src/UserStore.cs to make it work with MongoDB EF Provider
+// overrides https://github.com/dotnet/dotnet/blob/main/src/aspnetcore/src/Identity/EntityFrameworkCore/src/UserStore.cs to work with MongoDB EF Provider
 #pragma warning disable S2436
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Claims;
@@ -50,7 +50,8 @@ public class UserStore<TUser, TRole, TContext, [DynamicallyAccessedMembers(Dynam
     {
         cancellationToken.ThrowIfCancellationRequested();
         ThrowIfDisposed();
-        var id = ObjectId.Parse(userId); // the base method calls ConvertIdFromString(userId) which doesn't work with MongoDB ObjectId
+        // parses ObjectId directly, because ConvertIdFromString in the base store does not support MongoDB ObjectId
+        var id = ObjectId.Parse(userId);
         return UsersSet.FindAsync([id], cancellationToken).AsTask();
     }
 
@@ -64,7 +65,7 @@ public class UserStore<TUser, TRole, TContext, [DynamicallyAccessedMembers(Dynam
         cancellationToken.ThrowIfCancellationRequested();
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(user);
-        // join doesn't work with MongoDB EF Provider
+        // runs two queries instead of a join, because MongoDB EF Provider does not support joins
         var roleIds = await UserRoles
             .Where(ur => ur.UserId.Equals(user.Id))
             .Select(ur => ur.RoleId)

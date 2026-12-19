@@ -25,7 +25,7 @@ async function retry() {
   try {
     const successful = await Blazor.reconnect();
     if (!successful) {
-      // we reached the server, but it rejected the connection (e.g., unknown circuit ID)
+      // tries to resume the circuit when the server rejects the reconnect, for example with an unknown circuit ID
       const resumeSuccessful = await Blazor.resumeCircuit();
       if (resumeSuccessful) {
         reconnectModal.close();
@@ -34,7 +34,7 @@ async function retry() {
       }
     }
   } catch {
-    // we didn't reach the server
+    // waits for the document to become visible before retrying, because the request did not reach the server
     document.addEventListener("visibilitychange", retryWhenDocumentBecomesVisible);
   }
 }

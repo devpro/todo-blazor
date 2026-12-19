@@ -33,7 +33,7 @@
       ```
 
       <!--
-      other commands that may be good to know in some edge cases:
+      extra commands for edge cases:
       docker build . -t devprofr/todoblazor:local -f src/BlazorApp/Dockerfile --build-arg ADDITIONAL_FILE_NAME=titi.txt --build-arg ADDITIONAL_FILE_CONTENT="toto"
       docker run -it --rm --name todoblazorlocal devprofr/todoblazor:local
       docker exec -it todoblazorlocal bash
@@ -47,9 +47,9 @@
       - Run the container
 
       ```bash
-      docker run -it --rm --link "mongodb8" \
+      docker run -it --rm --link "mongodb9" \
         -p 9001:8080 -e ASPNETCORE_ENVIRONMENT=Development \
-        -e DatabaseSettings__ConnectionString=mongodb://mongodb8:27017 \
+        -e DatabaseSettings__ConnectionString=mongodb://mongodb9:27017 \
         devprofr/todoblazor:local
       ```
 
@@ -60,8 +60,8 @@
 3. Clean-up
 
 ```bash
-docker stop mongodb8
-docker rm mongodb8
+docker stop mongodb9
+docker rm mongodb9
 ```
 
 ### All-in-one
@@ -86,7 +86,7 @@ If there is an issue with OpenTelemetry auto-instrumentation:
 
 - Switch to console exporter (instead of otlp) and set log level to debug
 
-```bash
+```yaml
 services:
   webapp:
     image: devprofr/todoblazor:latest
@@ -109,7 +109,7 @@ winget install --id Microsoft.PowerShell --source winget
 Install required browsers:
 
 ```dos
-pwsh test/BlazorApp.PlaywrightTests/bin/Debug/net8.0/playwright.ps1 install
+pwsh test/BlazorApp.PlaywrightTests/bin/Debug/net10.0/playwright.ps1 install
 ```
 
 Generate tests with:
@@ -139,16 +139,16 @@ Variable               | Default                            | Purpose
 
 Install [Reqnroll extension](https://docs.reqnroll.net/latest/installation/setup-ide.html#setup-rider)
 
-To disable Playwright headless browser testing (see what's really happening):
+To run Playwright with a visible browser:
 
-- Open "File | Settings | Build, Execution, Deployment | Unit Testing | Test Runner"
-- Add an environment variable: "HEADED" = 1
+- Open **File > Settings > Build, Execution, Deployment > Unit Testing > Test Runner**
+- Add the environment variable `HEADED=1`
 
-The file `TodoBlazor.sln.DotSettings` is versioned and contains the following fix:
+The versioned `TodoBlazor.sln.DotSettings` file includes this fix:
 
 - Remove duplication in the test view:
 
-  - **File** > **Settings** > **Build, Execution, Deployment** > **Unit Testing** > **VSTest**: `Enable VSTest adapters support` must be unchecked
+  - **File > Settings > Build, Execution, Deployment > Unit Testing > VSTest**: uncheck `Enable VSTest adapters support`
     (see [xunit/visualstudio.xunit/issues/436](https://github.com/xunit/visualstudio.xunit/issues/436#issuecomment-2687240662))
 
 Shortcuts (assuming **Visual Studio** mapping):
@@ -164,12 +164,11 @@ Install [Reqnroll extension](https://docs.reqnroll.net/latest/installation/setup
 
 ### NuGet packages
 
-- xunit.v3 3.2.2 doesn't work with Microsoft.Testing.Platform 2 (and as a consequence of JunitXml.TestLogger 8)
-- FIXED ~~Keep version 9 of ASP.NET EF (Entity Framework) for now, as version 10 introduces breaking changes for MongoDB EF Provider 9~~
+- xunit.v3 3.2.2 does not work with Microsoft.Testing.Platform 2 or JunitXml.TestLogger 8.
 
 ### OpenTelemetry auto-instrumentation
 
-Specific instrumentation can be disabled from the configuration:
+Disable specific instrumentation in the configuration:
 
 ```yaml
 services:
@@ -179,7 +178,7 @@ services:
       # - OTEL_DOTNET_AUTO_TRACES_ENTITYFRAMEWORKCORE_INSTRUMENTATION_ENABLED=false
 ```
 
-MongoDB instrumentation had to be disabled (supposed to work but maybe an issue with ASP.NET Identity/Entity Framework provider):
+MongoDB instrumentation is disabled because of an error with `MongoDB.Driver` in the OpenTelemetry logs:
 
 ```yaml
 services:
@@ -190,7 +189,7 @@ services:
       - OTEL_DOTNET_AUTO_INSTRUMENTATIONS=AspNetCore,HttpClient
 ```
 
-Because of the error seen in otel logs:
+OpenTelemetry logs report this error:
 
 > The property or field 'EndPoint' for the proxy property 'EndPoint' was not found in the instance of type 'MongoDB.Driver.OperationContext'
 
@@ -212,7 +211,7 @@ at OpenTelemetry.AutoInstrumentation.CallTarget.Handlers.BeginMethodHandler`4..c
 at MongoDB.Driver.Core.WireProtocol.CommandUsingCommandMessageWireProtocol`1.Execute(OperationContext operationContext, IConnection connection)
 -->
 
-Using [MongoDB.Driver.Core.Extensions.DiagnosticSources](https://github.com/jbogard/MongoDB.Driver.Core.Extensions.DiagnosticSources) means referencing OpenTelemetry + config in the code.
+Using [MongoDB.Driver.Core.Extensions.DiagnosticSources](https://github.com/jbogard/MongoDB.Driver.Core.Extensions.DiagnosticSources) requires OpenTelemetry references and configuration in the code.
 
 ## Quality gates
 
@@ -249,7 +248,7 @@ scripts/create_mongodb_indexes.sh "<connection-string>" todolist
 
 ### Checking image signature
 
-<!--All images pushed to DockerHub are signed using Cosign (keyless mode via GitHub OIDC).-->
+<!-- Cosign signs all images pushed to Docker Hub using GitHub OIDC. -->
 
 ```bash
 # predicts signature location
@@ -290,7 +289,7 @@ the CI is the GitHub Actions pipeline, and IstarCI runs it locally on every comm
 
 ```bash
 task ci:setup   # registers this repository and installs the pre-push hook
-task ci         # the runs of the recent commits
+task ci         # shows the runs of the recent commits
 task ci:wait    # waits for the run of HEAD
-task ci:logs    # the output of the last run
+task ci:logs    # shows the output of the last run
 ```

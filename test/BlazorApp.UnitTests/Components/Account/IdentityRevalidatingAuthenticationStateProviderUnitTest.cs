@@ -100,7 +100,6 @@ public class IdentityRevalidatingAuthenticationStateProviderUnitTest
         Assert.Equal(TimeSpan.FromMinutes(30), _provider.ExposedRevalidationInterval);
     }
 
-    // Helper
     private static ClaimsPrincipal CreatePrincipalWithStamp(string userId, string stamp)
     {
         var identity = new ClaimsIdentity([

@@ -5,7 +5,7 @@ namespace Devpro.TodoList.BlazorApp.Components.Account
 {
     internal static class IdentityComponentsEndpointRouteBuilderExtensions
     {
-        // maps endpoints required by Razor components in /Components/Account/Pages
+        // maps the logout POST endpoint, because signing out writes cookies on an HTTP response rather than an interactive circuit
         public static void MapAdditionalIdentityEndpoints(this IEndpointRouteBuilder endpoints)
         {
             ArgumentNullException.ThrowIfNull(endpoints);

@@ -1,16 +1,14 @@
-# IstarCI configuration, read from the root of the repository.
-
 runner:
   image: ghcr.io/devpro/ubuntu-dotnet:latest
   images:
-    # The browser tests need the system libraries Chromium loads, which only this image carries.
+    # uses the Playwright image for browser tests, because Chromium needs its system libraries
     "code-quality*": ghcr.io/devpro/ubuntu-dotnet-playwright:latest
     "git-check*": ghcr.io/devpro/ubuntu-node:latest
     "markup-lint*": ghcr.io/devpro/ubuntu-node:latest
     "image-scan*": ghcr.io/devpro/ubuntu-node:latest
-  # The scan job builds an image and scans it through the host Docker daemon.
+  # mounts the host Docker daemon, because the scan job builds and scans an image
   docker: ["image-scan*"]
-  # The analysis runs against the SonarQube IstarCI starts on this machine, with a token made there.
+  # runs analysis against the local SonarQube that IstarCI starts
   sonarqube:
     gate: true
     profile: Sonar way comprehensive
@@ -18,7 +16,7 @@ runner:
       - todo-blazor
 
 workflow:
-  # The pipeline runs on a push to main only, so a local run on a feature branch names it instead of evaluating its triggers.
+  # names the workflow explicitly, because it triggers on main only and local runs start on feature branches
   file: .github/workflows/ci.yml
   onDisallowedAction: fail
   allowedActions:
@@ -27,9 +25,9 @@ workflow:
     - docker/*
     - devpro/github-workflow-parts/*
 
-# Repository variables the pipeline reads, which a local run otherwise gets as placeholders, and an image tag refuses the uppercase in one.
+# sets repository variables for local runs, because default placeholders contain uppercase letters that image tags refuse
 vars:
-  # The local SonarQube has no organizations, and a non-empty one is what turns the analysis on.
+  # sets a non-empty organization to enable analysis, because local SonarQube has no organizations
   SONAR_ORG: local
   SONAR_PROJECT_KEY: todo-blazor
   CONTAINER_IMAGE_NAME: todo-blazor

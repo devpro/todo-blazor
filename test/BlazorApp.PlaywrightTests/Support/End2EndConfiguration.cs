@@ -4,7 +4,7 @@ using System.IO;
 namespace Devpro.TodoList.BlazorApp.PlaywrightTests.Support;
 
 /// <summary>
-/// Options of the browser tests, read from the environment variables that CONTRIBUTING.md lists.
+/// Reads the browser test options from the environment variables that CONTRIBUTING.md lists.
 /// </summary>
 public static class End2EndConfiguration
 {

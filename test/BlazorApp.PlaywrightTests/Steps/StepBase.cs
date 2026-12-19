@@ -28,7 +28,7 @@ namespace Devpro.TodoList.BlazorApp.PlaywrightTests.Steps
         {
             return _scenarioContext.TryGetValue<T>(ScenarioContextKeys.CurrentPage, out var page)
                 ? page
-                : throw new Exception($"Not on ${typeof(T)} page");
+                : throw new Exception($"Not on {typeof(T).Name} page.");
         }
 
         protected string GenerateEmail()

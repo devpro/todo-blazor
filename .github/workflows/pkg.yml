@@ -1,6 +1,6 @@
 name: PKG
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
-# description: Continuous Delivery (aka Packaging & Shipping)
+# description: Continuous Delivery pipeline
 
 on:
   push:
@@ -37,6 +37,6 @@ jobs:
     secrets:
       container-registry-password: ${{ secrets.DOCKERHUB_TOKEN }}
       container-registry-username: ${{ secrets.DOCKERHUB_USERNAME }}
-      extra-vars: |
+      secret-vars: |
         ADDITIONAL_FILE_NAME=${{ secrets.CONTAINER_ADDITIONAL_FILENAME }}
         ADDITIONAL_FILE_CONTENT=${{ secrets.CONTAINER_ADDITIONAL_FILECONTENT }}

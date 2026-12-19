@@ -4,7 +4,7 @@ using Microsoft.Playwright;
 namespace Devpro.TodoList.BlazorApp.PlaywrightTests.Pages;
 
 /// <summary>
-/// Dialog the layout shows on every page when the Blazor circuit is lost.
+/// Drives the dialog that the layout shows on every page when the Blazor circuit is lost.
 /// </summary>
 public class ReconnectModal(IPage page)
 {
