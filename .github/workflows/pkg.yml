@@ -37,6 +37,6 @@ jobs:
     secrets:
       container-registry-password: ${{ secrets.DOCKERHUB_TOKEN }}
       container-registry-username: ${{ secrets.DOCKERHUB_USERNAME }}
-      extra-vars: |
+      secret-vars: |
         ADDITIONAL_FILE_NAME=${{ secrets.CONTAINER_ADDITIONAL_FILENAME }}
         ADDITIONAL_FILE_CONTENT=${{ secrets.CONTAINER_ADDITIONAL_FILECONTENT }}
