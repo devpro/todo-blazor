@@ -5,9 +5,10 @@
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=devpro_todo-blazor&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=devpro_todo-blazor)
 [![Docker Image Version](https://img.shields.io/docker/v/devprofr/todoblazor?label=Image&logo=docker)](https://hub.docker.com/r/devprofr/todoblazor)
 
-A simple todo list that runs in a web application powered Blazor and written in C# / .NET.
+A todo list web application built with Blazor on .NET and C#.
 
-For development details, see [CONTRIBUTING.md](CONTRIBUTING.md) - contributions are more than welcome 🙂
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development details.
+Contributions are welcome.
 
 ## Quick demo (containers/Docker)
 
@@ -20,10 +21,10 @@ docker run --name mongodb9 -d -p 27017:27017 mongo:9.0
 Run the web application:
 
 ```bash
-docker run --rm -p 9001:8080 --link "mongodb8" -e DatabaseSettings__ConnectionString=mongodb://mongodb8:27017 docker.io/devprofr/todoblazor:latest
+docker run --rm -p 9001:8080 --link "mongodb9" -e DatabaseSettings__ConnectionString=mongodb://mongodb9:27017 docker.io/devprofr/todoblazor:latest
 ```
 
-Open [localhost:9001](http://localhost:9001)
+Open [localhost:9001](http://localhost:9001).
 
 ## Deployment
 

@@ -18,11 +18,11 @@
     <DataAnnotationsValidator />
     <ValidationSummary class="text-danger" role="alert" />
     <div class="form-floating mb-3">
-        <input type="text" value="@_username" id="username" class="form-control" placeholder="Choose your username." disabled />
+        <input type="text" value="@_username" id="username" class="form-control" placeholder="Username" disabled />
         <label for="username" class="form-label">Username</label>
     </div>
     <div class="form-floating mb-3">
-        <InputText @bind-Value="Input.PhoneNumber" id="Input.PhoneNumber" class="form-control" placeholder="Enter your phone number" />
+        <InputText @bind-Value="Input.PhoneNumber" id="Input.PhoneNumber" class="form-control" placeholder="Enter a phone number" />
         <label for="Input.PhoneNumber" class="form-label">Phone number</label>
         <ValidationMessage For="() => Input.PhoneNumber" class="text-danger" />
     </div>
@@ -81,7 +81,7 @@
         }
 
         await SignInManager.RefreshSignInAsync(_user);
-        RedirectManager.RedirectToCurrentPageWithStatus(isProfileUpdated ? "Your profile has been updated" : "Info: No update needed", HttpContext);
+        RedirectManager.RedirectToCurrentPageWithStatus(isProfileUpdated ? "Profile updated." : "Info: No update needed", HttpContext);
     }
 
     private sealed class InputModel

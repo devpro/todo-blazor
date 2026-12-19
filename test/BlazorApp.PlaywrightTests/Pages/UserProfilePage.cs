@@ -63,7 +63,7 @@ public class UserProfilePage(IPage page) : PageBase(page)
         await PhoneNumberField.FillAsync(phoneNumber);
         await SaveButton.ClickAsync();
         await Assertions.Expect(AlertMessage).ToBeVisibleAsync();
-        await Assertions.Expect(AlertMessage).ToContainTextAsync("Your profile has been updated");
+        await Assertions.Expect(AlertMessage).ToContainTextAsync("Profile updated.");
     }
 
     public async Task OpenPasswordSectionAsync()
@@ -79,7 +79,7 @@ public class UserProfilePage(IPage page) : PageBase(page)
         await ConfirmPasswordField.FillAsync(newPassword);
         await UpdatePasswordButton.ClickAsync();
         await Assertions.Expect(AlertMessage).ToBeVisibleAsync();
-        await Assertions.Expect(AlertMessage).ToContainTextAsync("Your password has been changed");
+        await Assertions.Expect(AlertMessage).ToContainTextAsync("Password changed.");
     }
 
     public async Task OpenPersonalDataSectionAsync()

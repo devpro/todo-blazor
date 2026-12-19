@@ -1,6 +1,6 @@
 name: PKG
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
-# description: Continuous Delivery (aka Packaging & Shipping)
+# description: Continuous Delivery pipeline
 
 on:
   push:

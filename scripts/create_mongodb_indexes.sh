@@ -3,7 +3,8 @@
 # It can run again at any time: an index that is already there is left as it is.
 #
 # Usage: scripts/create_mongodb_indexes.sh [connection_string] [database_name]
-# Defaults: mongodb://localhost:27017 and todolist. Needs mongosh.
+# Defaults: mongodb://localhost:27017 and todolist.
+# Needs mongosh.
 
 set -euo pipefail
 

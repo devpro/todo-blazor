@@ -1,5 +1,5 @@
 extends: default
-# ref. https://yamllint.readthedocs.io/en/stable/configuration.html
+# follows https://yamllint.readthedocs.io/en/stable/configuration.html
 ignore-from-file:
   - .gitignore
 rules:

@@ -107,7 +107,7 @@ public class InvitationRepositoryTest(WebApplicationFactory<Program> factory)
     [Fact]
     public void HashToken_MatchesTheOperatorScript()
     {
-        // printf '%s' abc | sha256sum, which scripts/create_invitation.sh uses
+        // matches printf '%s' abc | sha256sum, which scripts/create_invitation.sh uses
         InvitationRepository.HashToken("abc").Should().Be("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
     }
 }

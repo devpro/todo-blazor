@@ -4,7 +4,7 @@ using Microsoft.Extensions.Options;
 
 namespace Devpro.TodoList.BlazorApp.Components.Account
 {
-    // revalidates the security stamp for the connected user every 30 minutes an interactive circuit is connected
+    // checks the security stamp periodically, so that a circuit ends after a password change or account deletion
     internal class IdentityRevalidatingAuthenticationStateProvider(
             ILoggerFactory loggerFactory,
             IServiceScopeFactory scopeFactory,

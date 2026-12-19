@@ -4,7 +4,8 @@
 # because an administrator email can only register with an invitation made for it.
 #
 # Usage: scripts/create_invitation.sh <email> [connection_string] [database_name] [days]
-# Defaults: mongodb://localhost:27017, todolist and 7. Needs mongosh.
+# Defaults: mongodb://localhost:27017, todolist and 7.
+# Needs mongosh.
 
 set -euo pipefail
 
