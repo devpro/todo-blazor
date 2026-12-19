@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -22,7 +22,6 @@
     <PackageReference Include="Microsoft.Playwright.Xunit.v3" />
     <PackageReference Include="Reqnroll" />
     <PackageReference Include="Reqnroll.xunit.v3" />
-    <PackageReference Include="Withywoods.AspNetCore.Mvc.Testing" />
     <PackageReference Include="xunit.v3.mtp-v2" />
   </ItemGroup>
 

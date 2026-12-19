@@ -1,16 +1,16 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 using Bogus;
+using Devpro.TodoList.BlazorApp.PlaywrightTests.Hosting;
 using Devpro.TodoList.BlazorApp.PlaywrightTests.Pages;
 using Microsoft.Playwright;
 using Microsoft.Playwright.Xunit.v3;
-using Withywoods.AspNetCore.Mvc.Testing;
 using Xunit;
 
 namespace Devpro.TodoList.BlazorApp.PlaywrightTests.Smoke;
 
 public abstract class SmokeTestBase(KestrelWebAppFactory<Program> factory)
-    : PageTest(), IClassFixture<KestrelWebAppFactory<Program>>
+    : PageTest()
 {
     protected readonly Faker _faker = new();
 
@@ -31,33 +31,31 @@ public abstract class SmokeTestBase(KestrelWebAppFactory<Program> factory)
         });
     }
 
-    protected async Task<HomePage> OpenHomePageAsync()
+    protected KestrelWebAppFactory<Program> Factory => factory;
+
+    protected string ServerAddress => factory.ServerAddress;
+
+    /// <summary>
+    /// Opens the root address, which shows the login page to a visitor.
+    /// </summary>
+    protected async Task<LoginPage> OpenAppAsync(IPage? page = null)
     {
-        var homePage = new HomePage(Page);
-        await homePage.NavigateToAsync(factory.ServerAddress);
-        return homePage;
+        var loginPage = new LoginPage(page ?? Page);
+        await loginPage.NavigateToAsync(ServerAddress);
+        return loginPage;
     }
 
-    protected async Task<HomePage> RegisterUserAsync(string username, string password)
+    /// <summary>
+    /// Registers through an invitation link, which signs the new user in.
+    /// An administrator email gets an invitation made for it, as the application asks.
+    /// </summary>
+    protected async Task<TodoPage> RegisterLoginUserAsync(string username, string password, IPage? page = null)
     {
-        var homePage = await OpenHomePageAsync();
-        var registerPage = await homePage.OpenRegisterAsync();
+        var invite = await factory.CreateInvitationAsync(username == factory.AdminEmail ? username : null);
+        var registerPage = new RegisterPage(page ?? Page);
+        await registerPage.NavigateToAsync(ServerAddress, invite);
         await registerPage.EnterCredentialsAsync(username, password, password);
-        var registerConfirmPage = await registerPage.SubmitAndVerifySuccessAsync();
-        await registerConfirmPage.ClickConfirmationLinkAsync();
-        return await registerConfirmPage.OpenHomeAsync();
-    }
-
-    protected async Task<HomePage> RegisterLoginUserAsync(string username, string password)
-    {
-        var homePage = await OpenHomePageAsync();
-        var registerPage = await homePage.OpenRegisterAsync();
-        await registerPage.EnterCredentialsAsync(username, password, password);
-        var registerConfirmPage = await registerPage.SubmitAndVerifySuccessAsync();
-        await registerConfirmPage.ClickConfirmationLinkAsync();
-        var loginPage = await registerConfirmPage.OpenLoginAsync();
-        await loginPage.EnterCredentialsAsync(username, password);
-        return await loginPage.SubmitAndVerifySuccessAsync();
+        return await registerPage.SubmitAndVerifySuccessAsync();
     }
 
     protected static async Task<LoginPage> DeleteUserAsync(PageBase page, string password)

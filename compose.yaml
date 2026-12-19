@@ -27,7 +27,7 @@ services:
       - ./logs/otel:/var/log/opentelemetry/dotnet
 
   mongodb:
-    image: mongo:8.2
+    image: mongo:9.0
     command:
       - --replSet
       - rs0
@@ -51,7 +51,7 @@ services:
       start_period: 10s
 
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.145.0
+    image: otel/opentelemetry-collector-contrib:0.167.0
     command: [ "--config=/etc/otelcol/config.yaml" ]
     volumes:
       - ./demo/otel-collector-config.yaml:/etc/otelcol/config.yaml:ro

@@ -1,4 +1,5 @@
-﻿@page "/todo"
+@page "/"
+@page "/todo"
 
 @using Devpro.TodoList.BlazorApp.Identity
 @using Devpro.TodoList.BlazorApp.Models
@@ -6,286 +7,384 @@
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Identity
 
+@implements IDisposable
+
 @inject UserManager<ApplicationUser> UserManager
 @inject NavigationManager NavigationManager
 @inject TodoItemRepository TodoItemRepository
+@inject ILogger<Todo> Logger
 
 @rendermode InteractiveServer
 
 @attribute [Authorize]
 
-<PageTitle>Todo</PageTitle>
+<PageTitle>My tasks</PageTitle>
 
-<div class="container mt-4">
-    <h1 class="mb-4">Todo <span class="badge bg-primary">@_todos.Count(t => !t.IsDone)</span></h1>
+<div>
+    <div class="todo-head">
+        <div>
+            <h1>My tasks</h1>
+            <p class="todo-count" aria-live="polite">@Summary</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Filter tasks">
+            @foreach (var filter in Enum.GetValues<TodoFilter>())
+            {
+                <button type="button" aria-pressed="@(_filter == filter ? "true" : "false")" @onclick="() => _filter = filter">@filter</button>
+            }
+        </div>
+    </div>
 
-    @if (!string.IsNullOrEmpty(_errorMessage))
+    <form class="todo-add" @onsubmit="AddTodoAsync">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        <input type="text" data-testid="new-input" aria-label="New task" placeholder="Add a task" autocomplete="off" maxlength="@TodoItem.TitleMaxLength"
+               disabled="@IsLoading" @ref="_newInput" @bind="_newTitle" @bind:event="oninput" />
+        <button type="submit" class="btn btn-primary" data-testid="add-button">Add</button>
+    </form>
+
+    @if (_errorMessage is not null)
     {
-        <div class="alert alert-danger mt-3 mb-0" role="alert">
-            @_errorMessage
+        <div class="todo-error" role="alert">
+            <span>@_errorMessage</span>
+            @if (_retry is not null)
+            {
+                <button type="button" @onclick="RetryAsync">Try again</button>
+            }
         </div>
     }
 
-    @if (_isReady)
+    @* shows no list after a failed load, because an empty one would look like lost tasks *@
+    @if (IsLoading)
     {
-        @if (_isLoading)
-        {
-            <div class="alert alert-info text-center my-4" data-testid="loading-message">
-                Loading your tasks...
-            </div>
-        }
-        else
-        {
-            <div class="input-group mb-4">
-                <input type="text" class="form-control" data-testid="new-input" disabled="@_isLoading"
-                       placeholder="What needs to be done?"
-                       @bind="_newTitle" @bind:event="oninput"
-                       @onkeyup="@(e =>
-                       {
-                           if (e.Key is "Enter" or "NumpadEnter")
-                           {
-                               _ = AddTodoAsync();
-                           }
-                       })" />
-
-                <button class="btn btn-primary" data-testid="add-button" @onclick="AddTodoAsync"
-                        disabled="@string.IsNullOrWhiteSpace(_newTitle?.Trim())">
-                    Add
-                </button>
-            </div>
-
-            @if (!_todos.Any())
+        <div class="todo-list" data-testid="loading-message" aria-hidden="true">
+            @foreach (var width in s_skeletonWidths)
             {
-                <div class="alert alert-info text-center">No tasks yet — add one above!</div>
+                <div class="todo-skeleton"><span></span><span style="width: @width"></span></div>
+            }
+        </div>
+    }
+    else if (_isLoaded && _todos.Count == 0)
+    {
+        @RenderEmpty(("No tasks yet", "Type the first one above, then press Enter."))
+    }
+    else if (_isLoaded)
+    {
+        var active = _todos.Where(t => !IsShownDone(t)).ToList();
+        var done = _todos.Where(IsShownDone).ToList();
+
+        @if (_filter != TodoFilter.Done)
+        {
+            @if (active.Count > 0)
+            {
+                @RenderList(active)
             }
             else
             {
-                <ul class="list-group">
-                    @foreach (var todo in _todos)
-                    {
-                        <li class="list-group-item d-flex align-items-center" data-testid="todo-@todo.Id"
-                            @onkeyup="@(e => HandleKeyUpAsync(e, todo))">
+                @RenderEmpty(("All done", "New tasks appear here."))
+            }
+        }
 
-                            <input type="checkbox" class="form-check-input me-3 fs-5"
-                                   id="chk-@todo.Id" @bind="todo.IsDone"
-                                   @bind:after="@(() => _ = ToggleDoneAsync(todo))" />
+        @if (_filter == TodoFilter.All && done.Count > 0)
+        {
+            <button type="button" class="todo-fold" aria-expanded="@(_isDoneOpen ? "true" : "false")" @onclick="() => _isDoneOpen = !_isDoneOpen">
+                <svg class="icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                Completed (@done.Count)
+            </button>
+            @if (_isDoneOpen)
+            {
+                @RenderList(done)
+            }
+        }
 
-                            @if (_editingId == todo.Id)
-                            {
-                                <input type="text"
-                                       class="form-control me-2 flex-grow-1"
-                                       value="@_editTitle"
-                                       @oninput="@(e => _editTitle = e.Value?.ToString() ?? "")"
-                                       autofocus />
-
-                                <button class="btn btn-sm btn-success me-1"
-                                        @onclick="() => _ = SaveEditAsync(todo)">
-                                    Save
-                                </button>
-
-                                <button class="btn btn-sm btn-secondary"
-                                        @onclick="CancelEdit">
-                                    Cancel
-                                </button>
-                            }
-                            else
-                            {
-                                <div class="flex-grow-1 me-3 d-flex align-items-center" style="min-height: 38px;">
-                                    <span class="@(todo.IsDone ? "text-muted text-decoration-line-through" : "")">
-                                        @todo.Title
-                                    </span>
-                                </div>
-
-                                <button class="btn btn-sm btn-outline-primary me-1"
-                                        @onclick="() => StartEdit(todo)">
-                                    Edit
-                                </button>
-
-                                <button class="btn btn-sm btn-outline-danger" id="del-@todo.Id"
-                                        @onclick="() => ShowDelete(todo)">
-                                    Delete
-                                </button>
-                            }
-                        </li>
-                    }
-                </ul>
+        @if (_filter == TodoFilter.Done)
+        {
+            @if (done.Count > 0)
+            {
+                @RenderList(done)
+            }
+            else
+            {
+                @RenderEmpty(("Nothing done yet", "Completed tasks appear here."))
             }
         }
     }
 </div>
 
-@if (_todoToDelete != null)
-{
-    <div class="modal fade show d-block" data-testid="delete-confirmation-modal" tabindex="-1" style="background:rgba(0,0,0,0.5);">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5>Confirm Delete</h5>
-                    <button class="btn-close" @onclick="CancelDelete"></button>
-                </div>
-                <div class="modal-body">
-                    Delete "<strong>@_todoToDelete.Title</strong>"?
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" data-testid="cancel-delete" @onclick="CancelDelete">Cancel</button>
-                    <button class="btn btn-danger" data-testid="confirm-delete" @onclick="ConfirmDeleteAsync">Delete</button>
-                </div>
-            </div>
+@* stays in the page when it is empty, because a screen reader only announces a change in a region it already knows *@
+<div role="status">
+    @if (_deletedTodo is not null)
+    {
+        <div class="todo-toast" data-testid="undo-toast"
+             @onmouseenter="StopToastTimer" @onmouseleave="StartToastTimer"
+             @onfocusin="StopToastTimer" @onfocusout="StartToastTimer">
+            <span>Deleted "@_deletedTodo.Title"</span>
+            <button type="button" @onclick="UndoDeleteAsync">Undo</button>
         </div>
-    </div>
-}
+    }
+</div>
 
 @code {
+    private enum TodoFilter
+    {
+        All,
+        Active,
+        Done
+    }
+
+    // leaves the time to see the tick and the strike before the row changes section
+    private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(480);
+    private static readonly TimeSpan s_toastDelay = TimeSpan.FromSeconds(6);
+    private static readonly string[] s_skeletonWidths = ["46%", "68%", "34%", "57%"];
+
     [CascadingParameter]
     private Task<AuthenticationState> AuthenticationState { get; set; } = default!;
 
-    private bool _isReady;
-    private bool _isLoading = true;
-    private ApplicationUser? _user;
+    private readonly Dictionary<string, bool> _settling = [];
+    private ElementReference _newInput;
     private List<TodoItem> _todos = [];
+    private TodoFilter _filter = TodoFilter.All;
+    private string _userId = string.Empty;
     private string? _newTitle;
-    private string? _editingId;
-    private string? _editTitle;
-    private TodoItem? _todoToDelete;
+    private string? _newId;
     private string? _errorMessage;
+    private Func<Task>? _retry;
+    private TodoItem? _deletedTodo;
+    private CancellationTokenSource? _toastTimer;
+    private bool _isLoading = true;
+    private bool _isLoaded;
+    private bool _isDoneOpen;
+    private bool _isFocusPending = true;
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    // keeps the skeleton until the circuit is open, because the prerendered page does not react to any input
+    private bool IsLoading => _isLoading || !RendererInfo.IsInteractive;
+
+    private string Summary
     {
-        if (firstRender)
+        get
         {
-            await Task.Delay(1);
-            _isReady = true;
-            StateHasChanged();
+            var active = _todos.Count(t => !t.IsDone);
+            return this switch
+            {
+                { IsLoading: true } => "Loading tasks",
+                { _isLoaded: false } => "Tasks are not available",
+                { _todos.Count: 0 } => "Nothing planned",
+                _ when active == 0 => "Everything is done",
+                _ => $"{active} open, {_todos.Count - active} done"
+            };
         }
     }
+
+    private RenderFragment RenderList(List<TodoItem> todos) =>
+        @<ul class="todo-list">
+            @foreach (var todo in todos)
+            {
+                <TodoRow @key="todo.Id" Todo="todo" IsNew="todo.Id == _newId"
+                         OnToggle="isDone => ToggleAsync(todo, isDone)"
+                         OnRename="title => RenameAsync(todo, title)"
+                         OnDelete="() => DeleteAsync(todo)" />
+            }
+        </ul>;
+
+    private static readonly RenderFragment<(string Title, string Text)> RenderEmpty = message =>
+        @<div class="todo-empty">
+            <svg class="icon" width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="m7.8 12.4 2.9 2.9 5.6-6" /></svg>
+            <h2>@message.Title</h2>
+            <p>@message.Text</p>
+        </div>;
 
     protected override async Task OnInitializedAsync()
     {
         var userId = await GetCurrentUserIdAsync();
         if (string.IsNullOrEmpty(userId))
         {
-            NavigationManager.NavigateTo("/identity/account/login?returnUrl=" + Uri.EscapeDataString(NavigationManager.Uri), forceLoad: true);
+            NavigationManager.NavigateTo("Account/Login?returnUrl=" + Uri.EscapeDataString(NavigationManager.Uri), forceLoad: true);
             return;
         }
 
-        await LoadTodoAsync(userId);
-
-        _isLoading = false;
+        _userId = userId;
+        await LoadAsync();
     }
 
-    private async Task HandleKeyUpAsync(KeyboardEventArgs e, TodoItem todo)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        switch (e.Key)
+        if (_isFocusPending && !IsLoading)
         {
-            case "Enter" or "NumpadEnter":
-                await SaveEditAsync(todo);
-                break;
-            case "Escape":
-                CancelEdit();
-                break;
+            _isFocusPending = false;
+            await _newInput.FocusAsync();
         }
+    }
+
+    private async Task LoadAsync()
+    {
+        _isLoading = true;
+        _isLoaded = await TryAsync(async () => _todos = await TodoItemRepository.FindAsync(_userId), LoadAsync, "The tasks could not be loaded.");
+        _isLoading = false;
     }
 
     private async Task AddTodoAsync()
     {
         var title = _newTitle?.Trim();
-        var userId = await GetCurrentUserIdAsync();
-        if (string.IsNullOrEmpty(title) || string.IsNullOrEmpty(userId))
+        if (string.IsNullOrEmpty(title) || !_isLoaded || !IsTitleAccepted(title))
         {
             return;
         }
 
-        var todoItem = new TodoItem { Title = title, IsDone = false, UserId = userId };
-        await TodoItemRepository.CreateAsync(todoItem);
-        await LoadTodoAsync(userId);
+        // clears the field before the save, so that the next task can be typed at once
         _newTitle = null;
+        _isFocusPending = true;
+        await SaveNewAsync(new TodoItem { Title = title, IsDone = false, UserId = _userId });
+    }
+
+    private async Task SaveNewAsync(TodoItem todo)
+    {
+        if (await TryAsync(() => TodoItemRepository.CreateAsync(todo), () => SaveNewAsync(todo), $"\"{todo.Title}\" was not saved."))
+        {
+            InsertInOrder(todo);
+        }
+    }
+
+    private async Task ToggleAsync(TodoItem todo, bool isDone)
+    {
+        var wasDone = todo.IsDone;
+        _settling.TryAdd(todo.Id, wasDone);
+        _newId = null;
+        todo.IsDone = isDone;
+
+        if (!await TryAsync(() => TodoItemRepository.UpdateAsync(todo), () => ToggleAsync(todo, isDone), $"\"{todo.Title}\" was not updated."))
+        {
+            todo.IsDone = wasDone;
+            _settling.Remove(todo.Id);
+            return;
+        }
+
+        await Task.Delay(s_settleDelay);
+        _settling.Remove(todo.Id);
+    }
+
+    private async Task RenameAsync(TodoItem todo, string title)
+    {
+        if (!IsTitleAccepted(title))
+        {
+            return;
+        }
+
+        var previousTitle = todo.Title;
+        todo.Title = title;
+        if (!await TryAsync(() => TodoItemRepository.UpdateAsync(todo), () => RenameAsync(todo, title), $"\"{previousTitle}\" was not renamed."))
+        {
+            todo.Title = previousTitle;
+        }
+    }
+
+    private async Task DeleteAsync(TodoItem todo)
+    {
+        if (!await TryAsync(() => TodoItemRepository.DeleteAsync(_userId, todo.Id), () => DeleteAsync(todo), $"\"{todo.Title}\" was not deleted."))
+        {
+            return;
+        }
+
+        _todos.Remove(todo);
+        _deletedTodo = todo;
+        _isFocusPending = true;
+        StartToastTimer();
+    }
+
+    private async Task UndoDeleteAsync()
+    {
+        var todo = _deletedTodo;
+        if (todo is null)
+        {
+            return;
+        }
+
+        StopToastTimer();
+        _deletedTodo = null;
+        _isFocusPending = true;
+        await SaveNewAsync(todo);
+    }
+
+    private void InsertInOrder(TodoItem todo)
+    {
+        // follows the order of the repository, so that a restored task returns to its place
+        var index = _todos.FindIndex(t => string.CompareOrdinal(t.Id, todo.Id) < 0);
+        _todos.Insert(index < 0 ? _todos.Count : index, todo);
+        _newId = todo.Id;
+        if (_filter == TodoFilter.Done && !todo.IsDone)
+        {
+            _filter = TodoFilter.All;
+        }
+    }
+
+    // shows the limit with no retry, because the same title fails again, and only a changed browser page sends a longer one
+    private bool IsTitleAccepted(string title)
+    {
+        if (title.Length <= TodoItem.TitleMaxLength)
+        {
+            return true;
+        }
+
+        _errorMessage = $"A task has at most {TodoItem.TitleMaxLength} characters.";
+        _retry = null;
+        return false;
+    }
+
+    private bool IsShownDone(TodoItem todo) => _settling.GetValueOrDefault(todo.Id, todo.IsDone);
+
+    private async Task RetryAsync()
+    {
+        var retry = _retry;
+        _errorMessage = null;
+        _retry = null;
+        if (retry is not null)
+        {
+            await retry();
+        }
+    }
+
+    private async Task<bool> TryAsync(Func<Task> action, Func<Task> retry, string errorMessage)
+    {
+        try
+        {
+            await action();
+            _errorMessage = null;
+            _retry = null;
+            return true;
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "A todo operation failed");
+            _errorMessage = errorMessage;
+            _retry = retry;
+            return false;
+        }
+    }
+
+    private void StartToastTimer()
+    {
+        StopToastTimer();
+        _toastTimer = new CancellationTokenSource();
+        _ = HideToastAsync(_toastTimer.Token);
+    }
+
+    private void StopToastTimer()
+    {
+        _toastTimer?.Cancel();
+        _toastTimer?.Dispose();
+        _toastTimer = null;
+    }
+
+    private async Task HideToastAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Delay(s_toastDelay, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        _deletedTodo = null;
         StateHasChanged();
-    }
-
-    private async Task ToggleDoneAsync(TodoItem todoItem)
-    {
-        var userId = await GetCurrentUserIdAsync();
-        if (string.IsNullOrEmpty(userId) || todoItem.UserId != userId)
-        {
-            return;
-        }
-
-        await TodoItemRepository.UpdateAsync(todoItem);
-    }
-
-    private void ShowDelete(TodoItem todoItem)
-    {
-        _todoToDelete = todoItem;
-    }
-
-    private void CancelDelete()
-    {
-        _todoToDelete = null;
-    }
-
-    private async Task ConfirmDeleteAsync()
-    {
-        if (_todoToDelete == null)
-        {
-            return;
-        }
-
-        var todo = _todoToDelete;
-        _todoToDelete = null;
-
-        try
-        {
-            await TodoItemRepository.DeleteAsync(todo.Id);
-            _todos.Remove(todo);
-            if (_editingId == todo.Id)
-            {
-                _editingId = null;
-            }
-        }
-        catch
-        {
-            _errorMessage = "Could not delete the task.";
-        }
-    }
-
-    private void StartEdit(TodoItem todo)
-    {
-        _editingId = todo.Id;
-        _editTitle = todo.Title;
-    }
-
-    private void CancelEdit()
-    {
-        _editingId = null;
-        _editTitle = null;
-    }
-
-    private async Task SaveEditAsync(TodoItem todo)
-    {
-        var newVal = _editTitle?.Trim();
-        if (_editingId != todo.Id
-            || string.IsNullOrEmpty(newVal)
-            || newVal == todo.Title)
-        {
-            _editingId = null;
-            _editTitle = null;
-            return;
-        }
-
-        var originalTitle = todo.Title;
-        todo.Title = newVal;
-        try
-        {
-            await TodoItemRepository.UpdateAsync(todo);
-        }
-        catch
-        {
-            todo.Title = originalTitle;
-            _errorMessage = "Could not save the title.";
-        }
-
-        _editingId = null;
-        _editTitle = null;
     }
 
     private async Task<string?> GetCurrentUserIdAsync()
@@ -296,18 +395,12 @@
             return null;
         }
 
-        _user = await UserManager.GetUserAsync(authState.User);
-        if (_user is not null)
-        {
-            return _user.Id.ToString();
-        }
-
-        _errorMessage = "User not found.";
-        return string.Empty;
+        var user = await UserManager.GetUserAsync(authState.User);
+        return user?.Id.ToString();
     }
 
-    private async Task LoadTodoAsync(string userId)
+    public void Dispose()
     {
-        _todos = await TodoItemRepository.FindAsync(userId);
+        StopToastTimer();
     }
 }

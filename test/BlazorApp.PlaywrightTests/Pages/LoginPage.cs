@@ -1,4 +1,4 @@
-﻿using System.Threading.Tasks;
+using System.Threading.Tasks;
 using Microsoft.Playwright;
 
 namespace Devpro.TodoList.BlazorApp.PlaywrightTests.Pages;
@@ -19,11 +19,13 @@ public class LoginPage(IPage page) : PageBase(page)
 
     private ILocator ErrorMessage => Page.Locator(".alert-danger");
 
-    private ILocator ResendEmailConfirmationLink => Page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Resend email confirmation" });
-
-    private ILocator ForgotPasswordLink => Page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Forgot your password?" });
-
     // actions
+
+    public async Task NavigateToAsync(string address)
+    {
+        await Page.GotoAsync(address);
+        await WaitForReadyAsync();
+    }
 
     public async Task EnterCredentialsAsync(string username, string password)
     {
@@ -38,28 +40,12 @@ public class LoginPage(IPage page) : PageBase(page)
         await Assertions.Expect(ErrorMessage).ToHaveTextAsync(message);
     }
 
-    public async Task<HomePage> SubmitAndVerifySuccessAsync()
+    public async Task<TodoPage> SubmitAndVerifySuccessAsync()
     {
         await LoginButton.ClickAsync();
         await Assertions.Expect(ErrorMessage).ToBeHiddenAsync();
-        var homePage = new HomePage(Page);
-        await homePage.WaitForReadyAsync();
-        return homePage;
-    }
-
-    public async Task<ResendEmailConfirmationPage> OpenResendEmailConfirmationPage()
-    {
-        await ResendEmailConfirmationLink.ClickAsync();
-        var resendEmailConfirmationPage = new ResendEmailConfirmationPage(Page);
-        await resendEmailConfirmationPage.WaitForReadyAsync();
-        return resendEmailConfirmationPage;
-    }
-
-    public async Task<ForgotPasswordPage> OpenForgotPasswordPage()
-    {
-        await ForgotPasswordLink.ClickAsync();
-        var forgotPasswordPage = new ForgotPasswordPage(Page);
-        await forgotPasswordPage.WaitForReadyAsync();
-        return forgotPasswordPage;
+        var todoPage = new TodoPage(Page);
+        await todoPage.WaitForReadyAsync();
+        return todoPage;
     }
 }

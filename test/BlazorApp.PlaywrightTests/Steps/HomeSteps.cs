@@ -1,4 +1,4 @@
-﻿using System.Text.RegularExpressions;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Devpro.TodoList.BlazorApp.PlaywrightTests.Pages;
 using Reqnroll;
@@ -12,24 +12,17 @@ public partial class HomeSteps(ScenarioContext scenarioContext)
     [Given("I navigate to the home page")]
     public async Task GivenNavigateToHomePage()
     {
-        var homePage = new HomePage(Page);
-        await homePage.NavigateToAsync(ServerAddress);
-        SetCurrentPage(homePage);
+        // shows the login page, because the home page is the list of the signed-in user
+        var loginPage = new LoginPage(Page);
+        await loginPage.NavigateToAsync(ServerAddress);
+        SetCurrentPage(loginPage);
     }
 
-    [Given("the home page shows \"(.*)\"")]
-    public async Task GivenHomeShowsTitle(string expectedTitle = "Hello, world!")
+    [Given("the login page shows {string}")]
+    public async Task GivenLoginPageShowsTitle(string expectedTitle)
     {
-        var homePage = GetCurrentPage<HomePage>();
-        await homePage.VerifyPageHeaderAsync(expectedTitle);
-    }
-
-
-    [Given("I am a new user")]
-    public async Task GivenAmNewUser()
-    {
-        await GivenNavigateToHomePage();
-        await WhenOpenRegisterPage();
+        var loginPage = GetCurrentPage<LoginPage>();
+        await loginPage.VerifyPageHeaderAsync(expectedTitle);
     }
 
     [When("I open the login page")]
@@ -41,15 +34,6 @@ public partial class HomeSteps(ScenarioContext scenarioContext)
         SetCurrentPage(loginPage);
     }
 
-    [When("I open the register page")]
-    public async Task WhenOpenRegisterPage()
-    {
-        var currentPage = GetCurrentPage<PageBase>();
-        var registerPage = await currentPage.OpenRegisterAsync();
-        await registerPage.VerifyPageHeaderAsync("Register");
-        SetCurrentPage(registerPage);
-    }
-
     [When("I open the todo page")]
     public async Task OpenTheTodoPage()
     {
@@ -59,6 +43,6 @@ public partial class HomeSteps(ScenarioContext scenarioContext)
         SetCurrentPage(todoPage);
     }
 
-    [GeneratedRegex("Todo", RegexOptions.None)]
+    [GeneratedRegex("My tasks", RegexOptions.None)]
     private static partial Regex TodoTitleRegex();
 }

@@ -1,0 +1,129 @@
+@page "/admin"
+
+@using System.Text
+@using Devpro.TodoList.BlazorApp.Identity
+@using Devpro.TodoList.BlazorApp.Models
+@using Devpro.TodoList.BlazorApp.Repositories
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.WebUtilities
+
+@inject InvitationRepository InvitationRepository
+@inject UserManager<ApplicationUser> UserManager
+@inject NavigationManager NavigationManager
+
+@rendermode InteractiveServer
+
+@attribute [Authorize(Policy = AdminPolicy.Name)]
+
+<PageTitle>Administration</PageTitle>
+
+<h1>Administration</h1>
+
+<section class="admin-section" aria-labelledby="invitations-title">
+    <h2 id="invitations-title">Invitations</h2>
+    <p class="intro">An invitation link lets one person create an account. It works once, for @s_invitationLifetime.Days days.</p>
+    <button type="button" class="btn btn-primary" data-testid="create-invitation" disabled="@(!RendererInfo.IsInteractive)" @onclick="CreateInvitationAsync">Create an invitation link</button>
+
+    @if (_invitationLink is not null)
+    {
+        <label class="admin-link">
+            <span>New invitation link, to share with the person</span>
+            <input type="text" class="form-control" readonly value="@_invitationLink" data-testid="invitation-link" onfocus="this.select()" />
+        </label>
+    }
+
+    @if (_pending.Count > 0)
+    {
+        <table class="table admin-table">
+            <caption>Unused invitations</caption>
+            <thead>
+                <tr><th scope="col">For</th><th scope="col">Created by</th><th scope="col">Expires</th><th scope="col"><span class="visually-hidden">Action</span></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var invitation in _pending)
+                {
+                    <tr data-testid="invitation-@invitation.Id">
+                        <td>@(invitation.Email ?? "Anyone")</td>
+                        <td>@invitation.CreatedBy</td>
+                        <td><time datetime="@invitation.ExpiresAt.ToString("O")">@invitation.ExpiresAt.ToString("yyyy-MM-dd HH:mm") UTC</time></td>
+                        <td><button type="button" class="btn btn-outline-danger btn-sm" @onclick="() => RevokeAsync(invitation)">Revoke</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+<section class="admin-section" aria-labelledby="reset-title">
+    <h2 id="reset-title">Password reset</h2>
+    <p class="intro">A reset link lets a user choose a new password. It works once, for one day.</p>
+    <form class="admin-form" @onsubmit="CreateResetLinkAsync">
+        <input type="email" class="form-control" aria-label="User email" placeholder="User email" data-testid="reset-email" @bind="_resetEmail" />
+        <button type="submit" class="btn btn-primary" data-testid="create-reset-link" disabled="@(!RendererInfo.IsInteractive)">Create a reset link</button>
+    </form>
+
+    @if (_resetMessage is not null)
+    {
+        <p class="alert alert-danger" role="alert">@_resetMessage</p>
+    }
+
+    @if (_resetLink is not null)
+    {
+        <label class="admin-link">
+            <span>Reset link, to share with the user</span>
+            <input type="text" class="form-control" readonly value="@_resetLink" data-testid="reset-link" onfocus="this.select()" />
+        </label>
+    }
+</section>
+
+@code {
+    private static readonly TimeSpan s_invitationLifetime = TimeSpan.FromDays(7);
+
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthenticationState { get; set; } = default!;
+
+    private List<Invitation> _pending = [];
+    private string? _invitationLink;
+    private string? _resetEmail;
+    private string? _resetLink;
+    private string? _resetMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _pending = await InvitationRepository.FindPendingAsync();
+    }
+
+    private async Task CreateInvitationAsync()
+    {
+        var authState = await AuthenticationState;
+        var token = await InvitationRepository.CreateAsync(authState.User.Identity?.Name ?? "unknown", DateTime.UtcNow.Add(s_invitationLifetime));
+        _invitationLink = NavigationManager.GetUriWithQueryParameters(
+            NavigationManager.ToAbsoluteUri("Account/Register").AbsoluteUri,
+            new Dictionary<string, object?> { ["invite"] = token });
+        _pending = await InvitationRepository.FindPendingAsync();
+    }
+
+    private async Task RevokeAsync(Invitation invitation)
+    {
+        await InvitationRepository.RevokeAsync(invitation.Id);
+        _pending = await InvitationRepository.FindPendingAsync();
+    }
+
+    private async Task CreateResetLinkAsync()
+    {
+        _resetLink = null;
+        _resetMessage = null;
+        var user = string.IsNullOrWhiteSpace(_resetEmail) ? null : await UserManager.FindByEmailAsync(_resetEmail.Trim());
+        if (user is null)
+        {
+            _resetMessage = "No user has this email.";
+            return;
+        }
+
+        var code = await UserManager.GeneratePasswordResetTokenAsync(user);
+        _resetLink = NavigationManager.GetUriWithQueryParameters(
+            NavigationManager.ToAbsoluteUri("Account/ResetPassword").AbsoluteUri,
+            new Dictionary<string, object?> { ["code"] = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code)) });
+    }
+}

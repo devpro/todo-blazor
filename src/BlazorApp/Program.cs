@@ -1,4 +1,6 @@
-﻿var builder = WebApplication.CreateBuilder(args);
+using Microsoft.AspNetCore.Authorization;
+
+var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
@@ -19,7 +21,8 @@ var databaseSettings = new DatabaseSettings(builder.Configuration);
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options
         .UseMongoDB(databaseSettings.ConnectionString, databaseSettings.DatabaseName)
-        .EnableSensitiveDataLogging());
+        // keeps the values out of the production logs, because Identity queries hold emails and password hashes
+        .EnableSensitiveDataLogging(builder.Environment.IsDevelopment()));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddIdentityCore<ApplicationUser>(options =>
@@ -31,7 +34,11 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
     .AddSignInManager()
     .AddDefaultTokenProviders();
 
-builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
+builder.Services.AddSingleton<AdminSettings>();
+builder.Services.AddSingleton<IAuthorizationHandler, AdminAuthorizationHandler>();
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(AdminPolicy.Name, policy => policy.AddRequirements(new AdminRequirement()));
+
 builder.Services.AddTransient<IUserStore<ApplicationUser>, UserStore>();
 builder.Services.AddTransient<IRoleStore<IdentityRole<MongoDB.Bson.ObjectId>>, RoleStore<IdentityRole<MongoDB.Bson.ObjectId>>>();
 

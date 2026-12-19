@@ -9,7 +9,7 @@
     - Run in a container (assuming Docker is present):
 
       ```bash
-      docker run --name mongodb8 -d -p 27017:27017 mongo:8.2
+      docker run --name mongodb9 -d -p 27017:27017 mongo:9.0
       ```
 
 2. Web application (Blazor / .NET / C#)
@@ -118,6 +118,21 @@ Generate tests with:
 pwsh test/BlazorApp.PlaywrightTests/bin/Debug/net10.0/playwright.ps1 codegen https://localhost:7099/
 ```
 
+### Screenshot check
+
+`ScreenshotTest` captures every page on a phone, a tablet, a laptop and a large monitor, in light and dark, for a visual review after a UI change.
+It also fails when a page scrolls sideways.
+It is optional, and skipped unless it is enabled:
+
+```bash
+E2E_SCREENSHOT_CHECK=true dotnet test --project test/BlazorApp.PlaywrightTests --filter-class "*ScreenshotTest"
+```
+
+Variable               | Default                            | Purpose
+-----------------------|------------------------------------|-------------------------------
+`E2E_SCREENSHOT_CHECK` | `false`                            | Runs `ScreenshotTest`
+`E2E_SCREENSHOT_DIR`   | `bin/<config>/net10.0/screenshots` | Where the captures are written
+
 ## IDE
 
 ### Rider
@@ -209,6 +224,29 @@ docker run --rm -v "$(pwd)":/data cytopia/yamllint .
 
 ## Operations
 
+### Administrators
+
+Registration needs an invitation link, and only an administrator creates one, on the **Administration** page of the account menu.
+The same page creates the password reset links, because the application sends no email.
+
+The administrator emails are a setting, for example `Admin__Emails__0=admin@example.com`.
+An administrator email registers only with an invitation made for it, so the operator creates the first one:
+
+```bash
+scripts/create_invitation.sh admin@example.com "<connection-string>" todolist
+```
+
+The script prints the path of the link, to open on the address of the application.
+
+### MongoDB indexes
+
+The application creates no index.
+An operator runs the script by hand when they administer the database, and can run it again at any time (it needs `mongosh`):
+
+```bash
+scripts/create_mongodb_indexes.sh "<connection-string>" todolist
+```
+
 ### Checking image signature
 
 <!--All images pushed to DockerHub are signed using Cosign (keyless mode via GitHub OIDC).-->
@@ -243,4 +281,16 @@ cd blazor-samples/10.0/BlazorWebAppMovies
 dotnet tool restore
 dotnet ef database update
 dotnet run
+```
+
+## Run the pipeline locally
+
+[IstarCI](https://github.com/devpro/istarci) is recommended but optional:
+the CI is the GitHub Actions pipeline, and IstarCI runs it locally on every commit, in containers, and blocks `git push` when it failed.
+
+```bash
+task ci:setup   # registers this repository and installs the pre-push hook
+task ci         # the runs of the recent commits
+task ci:wait    # waits for the run of HEAD
+task ci:logs    # the output of the last run
 ```

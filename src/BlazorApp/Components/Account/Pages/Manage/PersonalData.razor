@@ -1,4 +1,4 @@
-﻿@page "/Account/Manage/PersonalData"
+@page "/Account/Manage/PersonalData"
 
 @using Devpro.TodoList.BlazorApp.Identity
 @using Microsoft.AspNetCore.Identity
@@ -8,20 +8,16 @@
 
 <PageTitle>Personal Data</PageTitle>
 
+<h2>Personal Data</h2>
 <StatusMessage />
-<h3>Personal Data</h3>
 
-<div class="row">
-    <div class="col-md-6">
-        <p>Your account contains personal data that you have given us. This page allows you delete that data.</p>
-        <p>
-            <strong>Deleting this data will permanently remove your account, and this cannot be recovered.</strong>
-        </p>
-        <p>
-            <NavLink href="Account/Manage/DeletePersonalData" class="btn btn-danger">Delete</NavLink>
-        </p>
-    </div>
-</div>
+<p>Your account contains personal data that you have given us. This page allows you delete that data.</p>
+<p>
+    <strong>Deleting this data will permanently remove your account, and this cannot be recovered.</strong>
+</p>
+<p>
+    <NavLink href="Account/Manage/DeletePersonalData" class="btn btn-danger">Delete</NavLink>
+</p>
 
 @code {
     [CascadingParameter]

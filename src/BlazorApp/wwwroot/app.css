@@ -1,23 +1,238 @@
-html, body {
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+:root,
+[data-bs-theme="light"] {
+  color-scheme: light;
+  --app-bg: #f3f6f5;
+  --app-surface: #fff;
+  --app-hover: #f3f7f5;
+  --app-selected: #fff;
+  --app-track: #e3e7e5;
+  --app-line: #dde4e1;
+  --app-control: #7a8782;
+  --app-text: #1b2421;
+  --app-muted: #596560;
+  --app-accent: #1f6f5c;
+  --app-accent-strong: #195a4b;
+  --app-accent-soft: #dceae6;
+  --app-accent-ring: rgba(31, 111, 92, 0.22);
+  --app-on-accent: #fff;
+  --app-danger: #b3372f;
+  --app-toast: #1b2421;
+  --app-on-toast: #fff;
+  --app-toast-action: #8fdcc3;
+  --app-shadow: 0 1px 2px rgba(20, 40, 33, 0.06);
+  --app-shadow-high: 0 8px 28px rgba(20, 40, 33, 0.16);
+  --bs-body-bg-rgb: 243, 246, 245;
+  --bs-body-color-rgb: 27, 36, 33;
+  --bs-primary-rgb: 31, 111, 92;
+  --bs-danger-rgb: 179, 55, 47;
+  --bs-link-color-rgb: 31, 111, 92;
+  --bs-link-hover-color-rgb: 25, 90, 75;
 }
 
-a, .btn-link {
-  color: #006bb7;
+[data-bs-theme="dark"] {
+  color-scheme: dark;
+  --app-bg: #111514;
+  --app-surface: #1a201e;
+  --app-hover: #212926;
+  --app-selected: #3b4743;
+  --app-track: #262d2b;
+  --app-line: #2c3532;
+  --app-control: #75847e;
+  --app-text: #e3e9e6;
+  --app-muted: #9ba8a3;
+  --app-accent: #6cc5a9;
+  --app-accent-strong: #86d3bb;
+  --app-accent-soft: #24382f;
+  --app-accent-ring: rgba(108, 197, 169, 0.25);
+  --app-on-accent: #0e1513;
+  --app-danger: #f0938b;
+  --app-toast: #e3e9e6;
+  --app-on-toast: #1b2421;
+  --app-toast-action: #1f6f5c;
+  --app-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --app-shadow-high: 0 8px 28px rgba(0, 0, 0, 0.5);
+  --bs-body-bg-rgb: 17, 21, 20;
+  --bs-body-color-rgb: 227, 233, 230;
+  --bs-primary-rgb: 108, 197, 169;
+  --bs-danger-rgb: 240, 147, 139;
+  --bs-link-color-rgb: 108, 197, 169;
+  --bs-link-hover-color-rgb: 134, 211, 187;
+}
+
+/* maps the Bootstrap variables once for both themes, with the specificity that wins over its own theme blocks */
+:root[data-bs-theme],
+:root {
+  --app-radius: 0.75rem;
+  --app-radius-small: 0.5rem;
+  --bs-font-sans-serif: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bs-body-bg: var(--app-bg);
+  --bs-body-color: var(--app-text);
+  --bs-secondary-color: var(--app-muted);
+  --bs-tertiary-bg: var(--app-track);
+  --bs-border-color: var(--app-line);
+  --bs-border-radius: var(--app-radius-small);
+  --bs-border-radius-lg: var(--app-radius-small);
+  --bs-primary: var(--app-accent);
+  --bs-link-color: var(--app-accent);
+  --bs-link-hover-color: var(--app-accent-strong);
+}
+
+h1 {
+  font-size: 1.875rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+h2,
+h3 {
+  font-size: 1.25rem;
 }
 
 .btn-primary {
-  color: #fff;
-  background-color: #1b6ec2;
-  border-color: #1861ac;
+  --bs-btn-color: var(--app-on-accent);
+  --bs-btn-bg: var(--app-accent);
+  --bs-btn-border-color: var(--app-accent);
+  --bs-btn-hover-color: var(--app-on-accent);
+  --bs-btn-hover-bg: var(--app-accent-strong);
+  --bs-btn-hover-border-color: var(--app-accent-strong);
+  --bs-btn-active-color: var(--app-on-accent);
+  --bs-btn-active-bg: var(--app-accent-strong);
+  --bs-btn-active-border-color: var(--app-accent-strong);
+  --bs-btn-disabled-color: var(--app-on-accent);
+  --bs-btn-disabled-bg: var(--app-accent);
+  --bs-btn-disabled-border-color: var(--app-accent);
+  font-weight: 600;
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+.btn-lg {
+  --bs-btn-padding-y: 0.625rem;
+  --bs-btn-font-size: 1rem;
 }
 
-.content {
-  padding-top: 1.1rem;
+.app-card {
+  padding: 1.75rem;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius);
+  background-color: var(--app-surface);
+  box-shadow: var(--app-shadow);
+  overflow-wrap: anywhere;
+}
+
+.app-card-narrow {
+  max-width: 26rem;
+  margin: 0 auto;
+}
+
+.app-card > h2 {
+  margin-bottom: 1rem;
+}
+
+/* leaves only the padding at the bottom, because most texts bring their own margin */
+.app-card > :last-child,
+.app-card > :last-child > :last-child,
+.alert > :last-child {
+  margin-bottom: 0;
+}
+
+.app-card code {
+  color: inherit;
+}
+
+.intro {
+  margin-bottom: 1.25rem;
+  color: var(--app-muted);
+}
+
+.card-links {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.form-control {
+  --bs-border-color: var(--app-control);
+  background-color: var(--app-surface);
+}
+
+.form-control:focus,
+.form-check-input:focus {
+  border-color: var(--app-accent);
+  background-color: var(--app-surface);
+  box-shadow: 0 0 0 0.2rem var(--app-accent-ring);
+}
+
+.form-control:disabled {
+  background-color: var(--app-track);
+  color: var(--app-muted);
+}
+
+.form-floating > .form-control:disabled ~ label {
+  color: var(--app-muted);
+}
+
+/* covers the label background that Bootstrap paints with the page color */
+.form-floating > .form-control:focus ~ label::after,
+.form-floating > .form-control:not(:placeholder-shown) ~ label::after {
+  background-color: var(--app-surface);
+}
+
+.form-floating > .form-control:disabled:not(:placeholder-shown) ~ label::after {
+  background-color: var(--app-track);
+}
+
+.form-check-input:checked,
+.form-check-input:checked:focus {
+  background-color: var(--app-accent);
+  border-color: var(--app-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 2px;
+}
+
+/* shares one look between the theme choice and the task filters */
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 0.625rem;
+  background-color: var(--app-track);
+}
+
+.segmented button,
+.segmented a {
+  padding: 0.25rem 0.75rem;
+  border: 0;
+  border-radius: 0.4375rem;
+  background: none;
+  color: var(--app-muted);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.segmented button:hover,
+.segmented a:hover {
+  color: var(--app-text);
+}
+
+.segmented button[aria-pressed="true"],
+.segmented a.active {
+  background-color: var(--app-selected);
+  color: var(--app-text);
+  font-weight: 550;
+  box-shadow: var(--app-shadow);
+}
+
+.icon {
+  display: block;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 h1:focus {
@@ -25,15 +240,15 @@ h1:focus {
 }
 
 .valid.modified:not([type=checkbox]) {
-  outline: 1px solid #26b050;
+  outline: 1px solid var(--app-accent);
 }
 
 .invalid {
-  outline: 1px solid #e50000;
+  outline: 1px solid var(--app-danger);
 }
 
 .validation-message {
-  color: #e50000;
+  color: var(--app-danger);
 }
 
 .blazor-error-boundary {
@@ -47,115 +262,28 @@ h1:focus {
 }
 
 .darker-border-checkbox.form-check-input {
-  border-color: #929292;
+  border-color: var(--app-control);
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
-}
-
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
-}
-
-/* ──────────────────────────────────────────────
-   DARK MODE – stronger overrides for component CSS
-   ────────────────────────────────────────────── */
-
-[data-bs-theme="dark"] {
-  --bs-body-bg: #0d1117;
-  --bs-body-color: #c9d1d9;
-  --bs-link-color: #58a6ff;
-  --bs-link-hover-color: #79c0ff;
-
-  .top-row {
-    background-color: #161b22 !important;
-    border-bottom: 1px solid #30363d !important;
-    border-top: none !important;
-    box-shadow: none !important;
+@media (max-width: 560px) {
+  .app-card {
+    padding: 1.25rem;
   }
 
-  .sidebar {
-    background: #0d1117 none !important;
-    border-right: 1px solid #30363d !important;
-    box-shadow: none !important;
-  }
-
-  .nav-item > .nav-link {
-    color: #c9d1d9 !important;
-    background: none !important;
-  }
-
-  .nav-item > .nav-link:hover {
-    color: #c9d1d9 !important;
-    background-color: rgba(255,255,255,0.08) !important;
-  }
-
-  .nav-item > a.active {
-    background-color: rgba(88,166,255,0.22) !important;
-    color: #c9d1d9 !important;
-  }
-
-  .navbar-toggler {
-    background-color: rgba(255,255,255,0.08) !important;
-    border-color: rgba(255,255,255,0.25) !important;
-    color: #c9d1d9 !important;
-  }
-
-  .navbar-toggler:focus,
-  .navbar-toggler:active {
-    box-shadow: 0 0 0 0.25rem rgba(88,166,255,0.4) !important;
-  }
-
-  .navbar-toggler-icon {
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.9%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2.5' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
-    background-size: 1.6rem !important;
-  }
-
-  .navbar-toggler:checked {
-    background-color: rgba(255,255,255,0.18) !important;
-  }
-
-  .nav-scrollable,
-  .navbar-collapse.show {
-    background-color: #0d1117 !important;
-    color: #c9d1d9 !important;
-  }
-
-  .card, .list-group-item {
-    background-color: #161b22 !important;
-    border-color: #30363d !important;
-    color: #c9d1d9 !important;
-  }
-
-  .form-control {
-    background-color: #0d1117 !important;
-    color: #c9d1d9 !important;
-    border-color: #30363d !important;
-  }
-
-  .form-control:focus {
-    border-color: #388bfd !important;
-    box-shadow: 0 0 0 0.25rem rgba(56,139,253,.25) !important;
+  .segmented button,
+  .segmented a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding-inline: 0.625rem;
   }
 }
 
-[data-bs-theme="dark"] .top-row a,
-[data-bs-theme="dark"] .top-row .btn-link {
-  color: #c9d1d9 !important;
-}
-
-[data-bs-theme="dark"] .top-row a:hover {
-  color: white !important;
-  text-decoration: underline;
-}
-
-@media (max-width: 640px) {
-  [data-bs-theme="dark"] .top-row {
-    background-color: #161b22 !important;
-  }
-  [data-bs-theme="dark"] .navbar-collapse {
-    border-top: 1px solid #30363d !important;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
   }
 }
